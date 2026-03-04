@@ -1,9 +1,8 @@
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-  SONAR_USER_HOME: "C:\\sonar-cache"
-  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+
+  GIT_DEPTH: "0"
 
 
 stages:
