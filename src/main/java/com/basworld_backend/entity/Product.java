@@ -1,9 +1,6 @@
-package com.gymapp.basworld_backend.entity;
+package com.basworld_backend.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,12 +16,12 @@ import java.util.UUID;
 @NoArgsConstructor @AllArgsConstructor
 public class Product {
     @Id
-    @GeneratedValue
-    private UUID id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String name;
     private String description;
-    private Boolean active;
+    private Status status;
     private String productType; // change to enum later
 
     //TODO: category and status enum

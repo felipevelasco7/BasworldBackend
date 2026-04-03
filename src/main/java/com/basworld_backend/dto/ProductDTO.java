@@ -1,6 +1,7 @@
-package com.gymapp.basworld_backend.dto;
+package com.basworld_backend.dto;
 
 
+import com.basworld_backend.entity.Status;
 import lombok.Getter;
 import lombok.Setter;
 import jakarta.validation.constraints.NotBlank;
@@ -15,11 +16,11 @@ public class ProductDTO {
     private String description;
 
     @NotNull(message = "Active status is required")
-    private Boolean active;
+    private Boolean active; //enum later
 
     // TODO: category and status enum
     //  private Category category;
-    @NotBlank(message = "Product type is required")
-    private String productType; // can be enum later
+    @NotNull(message = "Product type is required")
+    private Status status; // category later
 
 }
