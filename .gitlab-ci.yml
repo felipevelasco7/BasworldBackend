@@ -1,0 +1,21 @@
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+  GIT_DEPTH: "0"
+
+
+stages:
+  - build
+  - test
+
+build:
+  stage: build
+  script:
+    - .\gradlew assemble
+
+  
+test:
+  stage: test
+  script:
+    - .\gradlew test
