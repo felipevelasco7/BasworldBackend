@@ -24,7 +24,7 @@ public class Product {
     private Status status;
     private String productType; // change to enum later
 
-    //TODO: category and status enum
+    //TODO: category
     //  private Category category;
 
     @CreationTimestamp
