@@ -22,10 +22,10 @@ public class Product {
     private String name;
     private String description;
     private Status status;
-    private String productType; // change to enum later
+    private ProductType productType; // change to enum later
 
     //TODO: category
-    //  private Category category;
+    private String category;
 
     @CreationTimestamp
     private Date createdAt;

@@ -1,6 +1,7 @@
 package com.basworld_backend.dto;
 
 
+import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,9 +16,14 @@ public class ProductDTO {
     @NotBlank(message = "Description is required")
     private String description;
 
-    // TODO: category and status enum
-    //  private Category category;
-    @NotNull(message = "Product type is required")
-    private Status status; // category later
+    @NotNull(message = "Product status is required, ACTIVE, ARCHIVED or DRAFT")
+    private Status status;
+
+    @NotNull(message = "Product type is required PHYSICAL,DOCUMENT or SERVICE")
+    private ProductType productType;
+
+    // TODO: category class
+    @NotNull(message = "Product category is required")
+    private String category;
 
 }

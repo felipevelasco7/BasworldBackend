@@ -20,7 +20,8 @@ public class ProductServiceImpl implements ProductService {
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus());
-        // TODO productType and change active
+        product.setCategory(productDTO.getCategory());
+        product.setProductType(productDTO.getProductType());
         return productRepository.save(product);
     }
 }
