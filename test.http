@@ -1,0 +1,8 @@
+### Create product (no status → should default to DRAFT)
+POST http://127.0.0.1:8080/products/create
+Content-Type: application/json
+
+{
+  "name": "Tires",
+  "productType": "PHYSICAL"
+}

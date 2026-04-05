@@ -13,17 +13,14 @@ public class ProductDTO {
     @NotBlank(message = "Product name is required")
     private String name;
 
-    @NotBlank(message = "Description is required")
     private String description;
 
-    @NotNull(message = "Product status is required, ACTIVE, ARCHIVED or DRAFT")
     private Status status;
 
     @NotNull(message = "Product type is required PHYSICAL,DOCUMENT or SERVICE")
     private ProductType productType;
 
     // TODO: category class
-    @NotNull(message = "Product category is required")
     private String category;
 
 }
