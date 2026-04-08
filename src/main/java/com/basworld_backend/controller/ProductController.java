@@ -30,7 +30,10 @@ public class ProductController {
 
     @GetMapping()
     public ResponseEntity<List<ProductDTO>> getProducts() {
+
         return ResponseEntity.ok(productService.getAllProducts());
     }
+
+    //todo: add getmapping for the filtering. need 2 methods
 
 }

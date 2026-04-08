@@ -2,9 +2,11 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.entity.Product;
+import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.ProductRepository;
+import jdk.jfr.Category;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -40,4 +42,26 @@ public class ProductServiceImpl implements ProductService {
         }
         return productDTOList;
     }
+
+    @Override
+    public List<ProductDTO> getProductsFilteredBasic(ProductDTO productDTO) {
+        if(productDTO.getProductType() == null){
+            return null;
+        }
+        List<ProductDTO> productDTOList = new ArrayList<>();
+        ProductType header = productDTO.getProductType();
+        for (Product product : productRepository.findByProductType(header)) {
+            productDTOList.add(productMapper.toProductDTO(product));
+        }
+        return productDTOList;
+
+    }
+
+    @Override
+    public List<ProductDTO> getProducts2HeaderBasic(ProductDTO productDTO) {
+
+        return List.of();
+    }
+
+
 }

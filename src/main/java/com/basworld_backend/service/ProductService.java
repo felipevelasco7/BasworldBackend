@@ -9,5 +9,7 @@ import java.util.List;
 public interface ProductService {
     ProductDTO createProduct(ProductDTO productDTO);
     List<ProductDTO> getAllProducts();
+    List<ProductDTO> getProductsFilteredBasic(ProductDTO productDTO);
+    List<ProductDTO> getProducts2HeaderBasic(ProductDTO productDTO);
 
 }
