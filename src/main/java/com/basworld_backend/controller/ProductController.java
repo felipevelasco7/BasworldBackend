@@ -1,6 +1,8 @@
 package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.ProductDTO;
+import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.Status;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,16 +29,20 @@ public class ProductController {
 
     }
 
-    @GetMapping()
-    public ResponseEntity<List<ProductDTO>> getProducts() {
-
-        return ResponseEntity.ok(productService.getAllProducts());
-    }
-
+    //Temporary, wanna see it work only
     @GetMapping("/filter")
-    public ResponseEntity<List<ProductDTO>> getProductsFiltered(@Valid @RequestBody ProductDTO productDTO) {
+    public ResponseEntity<List<ProductDTO>> getProductsFiltered(
+            @RequestParam(required = false) ProductType productType,
+            @RequestParam(required = false) Status status
+    ) {
+        ProductDTO productDTO = new ProductDTO();
+        productDTO.setProductType(productType);
+        productDTO.setStatus(status);
+
         return ResponseEntity.ok(productService.getProductsFilteredBasic(productDTO));
     }
+
+
 
     //todo: add getmapping for the filtering. need 2 methods
 
