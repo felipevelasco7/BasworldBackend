@@ -60,6 +60,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<ProductDTO> getProducts2HeaderBasic(ProductDTO productDTO) {
 
+
         return List.of();
     }
 

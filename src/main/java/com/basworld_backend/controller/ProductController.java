@@ -34,6 +34,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.getAllProducts());
     }
 
+    @GetMapping("/filter")
+    public ResponseEntity<List<ProductDTO>> getProductsFiltered(@Valid @RequestBody ProductDTO productDTO) {
+        return ResponseEntity.ok(productService.getProductsFilteredBasic(productDTO));
+    }
+
     //todo: add getmapping for the filtering. need 2 methods
 
 }
