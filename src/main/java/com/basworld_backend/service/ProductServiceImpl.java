@@ -35,15 +35,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductDTO> getAllProducts() {
-        List<ProductDTO> productDTOList = new ArrayList<>();
-        for (Product product : productRepository.findAll()) {
-            productDTOList.add(productMapper.toProductDTO(product));
-        }
-        return productDTOList;
-    }
-
-    @Override
     public List<ProductDTO> getProductsFilteredBasic(ProductDTO productDTO) {
         if(productDTO.getProductType() == null){
             return null;
@@ -65,4 +56,14 @@ public class ProductServiceImpl implements ProductService {
     }
 
 
+
+    @Override
+    public List<ProductDTO> getAllProducts() {
+        List<ProductDTO> products = new ArrayList<>();
+        for(Product product : productRepository.findAll()){
+            products.add(productMapper.convertToDTO(product));
+        }
+        return products;
+
+    }
 }
