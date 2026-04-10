@@ -21,7 +21,7 @@ public class ProductMapper {
         return productDTO;
     }
 
-    public Product toProduct(ProductDTO productDTO){
+    public Product convertToProduct(ProductDTO productDTO){
         Product product=new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
