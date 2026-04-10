@@ -2,6 +2,7 @@ package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
+import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
 import com.basworld_backend.service.ProductService;
@@ -53,6 +54,11 @@ public class ProductController {
         productFDTO.setStatus(status);
 
         return ResponseEntity.ok(productService.getFilteredProducts(productFDTO));
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<ProductFilterOptionsDTO>  getProductFilterOptions(RequestMapping ProductFilterOptionsDTO){
+        return ResponseEntity.ok(productService.getFilterOptions());
     }
 
 

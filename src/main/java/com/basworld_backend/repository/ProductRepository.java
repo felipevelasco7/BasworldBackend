@@ -10,11 +10,6 @@ import java.util.List;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
-    List<Product> findByProductType(ProductType productType);
-    List<Product> findByStatus(Status status);
-    List<Product> findByCategory(String category);
-    List<Product> findByCategoryAndStatus(String category, Status status);
-
-
+    List<Product> findAllByCategory(String category);
 }
 

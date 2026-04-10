@@ -2,6 +2,7 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
+import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
@@ -10,6 +11,7 @@ import com.basworld_backend.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -47,15 +49,16 @@ public class ProductServiceImpl implements ProductService {
 //
 //    }
 
+    //TODO: Unit test this
     @Override
-    public List<ProductDTO> getFilteredProducts(ProductFilterDTO productFDTO) {
+    public List<ProductDTO> getFilteredProducts(ProductFilterDTO productFilterDTO) {
         List<Product> productList = productRepository.findAll();
-        String possibleCat = productFDTO.getCategory();
-        ProductType possibleProductType = productFDTO.getProductType();
-        Status possibleStatus = productFDTO.getStatus();
+        String possibleCategory = productFilterDTO.getCategory();
+        ProductType possibleProductType = productFilterDTO.getProductType();
+        Status possibleStatus = productFilterDTO.getStatus();
 
-        if(possibleCat != null) {
-            productList.removeIf(product -> !product.getCategory().equals(possibleCat));
+        if(possibleCategory != null) {
+            productList.removeIf(product -> !product.getCategory().equals(possibleCategory));
         }
         if(possibleProductType != null) {
             productList.removeIf(product -> !product.getProductType().equals(possibleProductType));
@@ -73,7 +76,18 @@ public class ProductServiceImpl implements ProductService {
         return filteredList;
     }
 
+    @Override
+    public ProductFilterOptionsDTO getFilterOptions() {
+        ProductFilterOptionsDTO productFilterOptionsDTO = new ProductFilterOptionsDTO();
 
+        List<ProductType> productTypeList = List.of(ProductType.values());
+        List<Status> statusList = List.of((Status.values()));
+
+        productFilterOptionsDTO.setProductTypes(productTypeList);
+        productFilterOptionsDTO.setStatuses(statusList);
+
+        return productFilterOptionsDTO;
+    }
 
     @Override
     public List<ProductDTO> getAllProducts() {
