@@ -12,13 +12,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/products")
@@ -56,8 +54,8 @@ public class ProductController {
         return ResponseEntity.ok(productService.getFilteredProducts(productFDTO));
     }
 
-    @GetMapping("/filter")
-    public ResponseEntity<ProductFilterOptionsDTO>  getProductFilterOptions(RequestMapping ProductFilterOptionsDTO){
+    @GetMapping("/filteroptions")
+    public ResponseEntity<ProductFilterOptionsDTO>  getProductFilterOptions(){
         return ResponseEntity.ok(productService.getFilterOptions());
     }
 
