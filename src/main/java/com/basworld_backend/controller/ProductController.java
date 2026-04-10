@@ -59,8 +59,4 @@ public class ProductController {
         return ResponseEntity.ok(productService.getFilterOptions());
     }
 
-
-
-    //todo: add getmapping for the filtering. need 2 methods
-
 }
