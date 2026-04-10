@@ -22,7 +22,7 @@ public class Product {
     private String name;
     private String description;
     private Status status;
-    private ProductType productType; // change to enum later
+    private ProductType productType;
 
     //TODO: category
     private String category;

@@ -2,29 +2,32 @@ package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.entity.Product;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.stereotype.Component;
 
-
+@Setter
+@Getter
 @Component
 public class ProductMapper {
 
-    public ProductDTO convertToDTO(Product product) {
-        ProductDTO dto = new ProductDTO();
-        dto.setName(product.getName());
-        dto.setDescription(product.getDescription());
-        dto.setStatus(product.getStatus());
-        dto.setProductType(product.getProductType());
-        dto.setCategory(product.getCategory());
-        return dto;
+    public ProductDTO toProductDTO(Product product){
+        ProductDTO productDTO=new ProductDTO();
+        productDTO.setName(product.getName());
+        productDTO.setDescription(product.getDescription());
+        productDTO.setStatus(product.getStatus());
+        productDTO.setCategory(product.getCategory());
+        productDTO.setProductType(product.getProductType());
+        return productDTO;
     }
 
-    public Product convertToEntity(ProductDTO dto) {
-        Product product = new Product();
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setStatus(dto.getStatus());
-        product.setProductType(dto.getProductType());
-        product.setCategory(dto.getCategory());
+    public Product convertToProduct(ProductDTO productDTO){
+        Product product=new Product();
+        product.setName(productDTO.getName());
+        product.setDescription(productDTO.getDescription());
+        product.setStatus(productDTO.getStatus());
+        product.setCategory(productDTO.getCategory());
+        product.setProductType(productDTO.getProductType());
         return product;
     }
 
