@@ -1,6 +1,7 @@
 package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.ProductDTO;
+import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
 import com.basworld_backend.service.ProductService;
@@ -41,17 +42,17 @@ public class ProductController {
         return ResponseEntity.ok(productService.getAllProducts());
     }
 
-    //Temporary, wanna see it work only
+    //Temporary, want to see it work only
     @GetMapping("/filter")
     public ResponseEntity<List<ProductDTO>> getProductsFiltered(
             @RequestParam(required = false) ProductType productType,
             @RequestParam(required = false) Status status
     ) {
-        ProductDTO productDTO = new ProductDTO();
-        productDTO.setProductType(productType);
-        productDTO.setStatus(status);
+        ProductFilterDTO productFDTO = new ProductFilterDTO();
+        productFDTO.setProductType(productType);
+        productFDTO.setStatus(status);
 
-        return ResponseEntity.ok(productService.getProductsFilteredBasic(productDTO));
+        return ResponseEntity.ok(productService.getFilteredProducts(productFDTO));
     }
 
 
