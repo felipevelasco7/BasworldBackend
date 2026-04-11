@@ -13,6 +13,7 @@ public interface ProductService {
     List<ProductDTO> getAllProducts();
     List<ProductDTO> getFilteredProducts(ProductFilterDTO productFilterDTO);
     ProductFilterOptionsDTO getFilterOptions();
+    void deleteProduct(Long id);
 
 
 }

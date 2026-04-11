@@ -8,7 +8,9 @@ import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Status;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.ProductRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -97,6 +99,13 @@ public class ProductServiceImpl implements ProductService {
         }
         return products;
 
+    }
+
+    @Override
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        productRepository.deleteById(id);
     }
 
 }
