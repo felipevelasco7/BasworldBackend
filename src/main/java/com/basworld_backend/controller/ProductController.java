@@ -64,5 +64,10 @@ public class ProductController {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
+        productService.getProductById(id);
+        return ResponseEntity.ok().build();
+    }
 
 }
