@@ -101,11 +101,24 @@ public class ProductServiceImpl implements ProductService {
 
     }
 
+
     @Override
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         productRepository.deleteById(id);
+    }
+
+    @Override
+    public ProductDTO updateProduct(Long id, ProductDTO productDTO) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        product.setName(productDTO.getName());
+        product.setDescription(productDTO.getDescription());
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : product.getStatus());
+        product.setCategory(productDTO.getCategory());
+        product.setProductType(productDTO.getProductType());
+        return productMapper.toProductDTO(productRepository.save(product));
     }
 
 }
