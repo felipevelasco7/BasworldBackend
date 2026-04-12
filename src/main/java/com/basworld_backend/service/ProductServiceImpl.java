@@ -110,14 +110,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductDTO getProductById(Long id) {
-        Product incomingproduct = new Product();
-        if (productRepository.findById(id).isPresent()) {
-            incomingproduct = productRepository.findById(id).get();
-        }
-        else{
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"); //will change with global exception handler
-        }
+        Product incomingproduct = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         return productMapper.toProductDTO(incomingproduct);
+
     }
 
 }
