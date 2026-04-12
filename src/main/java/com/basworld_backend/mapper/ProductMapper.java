@@ -13,6 +13,7 @@ public class ProductMapper {
 
     public ProductDTO toProductDTO(Product product){
         ProductDTO productDTO=new ProductDTO();
+        productDTO.setId(product.getId());
         productDTO.setName(product.getName());
         productDTO.setDescription(product.getDescription());
         productDTO.setStatus(product.getStatus());
