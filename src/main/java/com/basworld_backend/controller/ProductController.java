@@ -66,8 +66,8 @@ public class ProductController {
     }
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
-        productService.getProductById(id);
-        return ResponseEntity.ok().build();
+
+        return ResponseEntity.ok(productService.getProductById(id));
     }
 
 }
