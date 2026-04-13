@@ -42,6 +42,9 @@ services:
     ports:
       - "8080:8080"
     environment:
+     # activate the dev profile
+      SPRING_PROFILES_ACTIVE: dev
+      # Remove later if defined in application-dev.properties
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/app_db
       SPRING_DATASOURCE_USERNAME: app_user
       SPRING_DATASOURCE_PASSWORD: app_password
