@@ -1,0 +1,92 @@
+# Docker Config explained
+
+This is the public IP of the VM:
+145.220.72.102
+
+Each repo has a dockerfile to build the image
+
+Build the frontend image passing it the correct IP from the VM
+using the buildx command to build for both platforms (replace felipevelasco753 with your dockerhub username)
+```
+docker buildx build \
+--platform linux/amd64,linux/arm64 \
+--build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
+-t felipevelasco753/basworld-frontend-ip:latest \
+--push .
+```
+
+Build the backend image and push it to dockerhub
+```
+docker buildx build \
+--platform linux/amd64,linux/arm64 \
+-t felipevelasco753/basworld-backend:latest \
+--push .
+```
+
+
+
+## Running the containers from the VM
+you need to have docker-compose installed and this docker-compose.yml file:
+```
+sudo vim docker-compose.yml
+#paste the following, to enter the INSERT MODE press i, then paste the code, and press ESC :wq ENTER to exit the INSERT MODE and save the file
+```
+This pulls the images from my docker hub repo and also creates the database container with the user and password (CHANGE THESE)
+```aiignore
+version: "3.9"
+
+services:
+  backend:
+    image: felipevelasco753/basworld-backend:latest
+    container_name: springboot-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/app_db
+      SPRING_DATASOURCE_USERNAME: app_user
+      SPRING_DATASOURCE_PASSWORD: app_password
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    image: felipevelasco753/basworld-frontend-ip:latest
+    container_name: nextjs-app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  db:
+    image: mysql:8
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: app_db
+      MYSQL_USER: app_user_CHANGE_THIS
+      MYSQL_PASSWORD: app_password_CHANGE_THIS
+      MYSQL_ROOT_PASSWORD: rootpassword_CHANGE_THIS
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:
+
+```
+From the VM docker-compose up the containers using the following command
+```
+ sudo docker-compose up -d
+```
+
