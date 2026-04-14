@@ -93,3 +93,9 @@ From the VM docker-compose up the containers using the following command
  sudo docker-compose up -d
 ```
 
+git checkout main   
+git fetch
+git pull origin main        
+git checkout
+git fetch origin    
+git rebase origin/main 
