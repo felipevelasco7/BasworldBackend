@@ -99,3 +99,9 @@ git pull origin main
 git checkout
 git fetch origin    
 git rebase origin/main 
+
+I also had to create application-dev.properties and application-test.properties files for each environment, this was because the deployed version is using MySQL and the local is tested with H2, so the CI pipeline was failing when pushing this branch with the docker configs.
+
+I added the annotation @ActiveProfiles("test") to the class BasWorldBackendApplicationTests 
+and in the compose #activate the dev profile
+SPRING_PROFILES_ACTIVE: dev
