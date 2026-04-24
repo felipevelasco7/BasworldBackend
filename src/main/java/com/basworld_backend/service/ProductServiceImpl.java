@@ -4,8 +4,8 @@ import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.Product;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.Status;
+import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.ProductRepository;
 import org.springframework.http.HttpStatus;
@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -32,78 +31,52 @@ public class ProductServiceImpl implements ProductService {
         Product product = new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : Status.DRAFT);
-        product.setCategory(productDTO.getCategory());
-        product.setProductType(productDTO.getProductType());
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
+        // TODO: resolve productType, category, subcategory entities (service layer sprint)
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
-//    public List<ProductDTO> getProductsFilteredBasic(ProductDTO productDTO) {
-//        if(productDTO.getProductType() == null){
-//            return null;
-//        }
-//        List<ProductDTO> productDTOList = new ArrayList<>();
-//        ProductType header = productDTO.getProductType();
-//        for (Product product : productRepository.findByProductType(header)) {
-//            productDTOList.add(productMapper.toProductDTO(product));
-//        }
-//        return productDTOList;
-//
-//    }
-
-    //TODO: Unit test this
     @Override
-    public List<ProductDTO> getFilteredProducts(ProductFilterDTO productFilterDTO) {
+    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filter) {
         List<Product> productList = productRepository.findAll();
-        String possibleCategory = productFilterDTO.getCategory();
-        ProductType possibleProductType = productFilterDTO.getProductType();
-        Status possibleStatus = productFilterDTO.getStatus();
 
-        if(possibleCategory != null) {
-            productList.removeIf(product -> !product.getCategory().equals(possibleCategory));
+        if (filter.getCategoryId() != null) {
+            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filter.getCategoryId()));
         }
-        if(possibleProductType != null) {
-            productList.removeIf(product -> !product.getProductType().equals(possibleProductType));
+        if (filter.getProductTypeId() != null) {
+            productList.removeIf(p -> p.getProductType() == null || !p.getProductType().getId().equals(filter.getProductTypeId()));
         }
-
-        if(possibleStatus != null) {
-            productList.removeIf(product -> !product.getStatus().equals(possibleStatus));
+        if (filter.getStatus() != null) {
+            productList.removeIf(p -> !filter.getStatus().equals(p.getStatus()));
         }
 
-        List<ProductDTO> filteredList = new ArrayList<>();
-        for (Product product : productList){
-            filteredList.add(productMapper.toProductDTO(product));
+        List<ProductDTO> result = new ArrayList<>();
+        for (Product product : productList) {
+            result.add(productMapper.toProductDTO(product));
         }
-
-        return filteredList;
+        return result;
     }
 
     @Override
     public ProductFilterOptionsDTO getFilterOptions() {
-        ProductFilterOptionsDTO productFilterOptionsDTO = new ProductFilterOptionsDTO();
-
-        List<ProductType> productTypeList = List.of(ProductType.values());
-        List<Status> statusList = List.of((Status.values()));
-
-        productFilterOptionsDTO.setProductTypes(productTypeList);
-        productFilterOptionsDTO.setStatuses(statusList);
-
-        return productFilterOptionsDTO;
+        ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
+        dto.setProductTypes(List.of(ProductTypeName.values()));
+        dto.setStatuses(List.of(ProductStatus.values()));
+        return dto;
     }
 
     @Override
     public List<ProductDTO> getAllProducts() {
         List<ProductDTO> products = new ArrayList<>();
-        for(Product product : productRepository.findAll()){
+        for (Product product : productRepository.findAll()) {
             products.add(productMapper.toProductDTO(product));
         }
         return products;
-
     }
 
     @Override
     public void deleteProduct(Long id) {
-        Product product = productRepository.findById(id)
+        productRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
         productRepository.deleteById(id);
     }
@@ -115,17 +88,14 @@ public class ProductServiceImpl implements ProductService {
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : product.getStatus());
-        product.setCategory(productDTO.getCategory());
-        product.setProductType(productDTO.getProductType());
+        // TODO: resolve productType, category, subcategory entities (service layer sprint)
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
     @Override
     public ProductDTO getProductById(Long id) {
-        Product incomingproduct = productRepository.findById(id)
+        Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
-        return productMapper.toProductDTO(incomingproduct);
-
+        return productMapper.toProductDTO(product);
     }
-
 }

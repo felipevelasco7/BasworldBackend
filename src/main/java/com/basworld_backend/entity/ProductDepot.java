@@ -1,0 +1,36 @@
+package com.basworld_backend.entity;
+
+import com.basworld_backend.entity.enums.OfferingMode;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "product_depots")
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
+public class ProductDepot {
+
+    @EmbeddedId
+    private ProductDepotId id;
+
+    @MapsId("productId")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id")
+    private Product product;
+
+    @MapsId("depotId")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "depot_id")
+    private Depot depot;
+
+    @Column(name = "is_available")
+    private boolean available;
+
+    private Integer stockQuantity;
+
+    @Enumerated(EnumType.STRING)
+    private OfferingMode offeringMode;
+}
