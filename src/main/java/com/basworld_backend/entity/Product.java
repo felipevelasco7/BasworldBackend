@@ -24,8 +24,13 @@ public class Product {
     private Status status;
     private ProductType productType;
 
-    //TODO: category
-    private String category;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subcategory_id", nullable = false)
+    private Subcategory subcategory;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
 
     @CreationTimestamp
     private Date createdAt;

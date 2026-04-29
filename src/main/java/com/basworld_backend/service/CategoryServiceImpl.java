@@ -1,0 +1,110 @@
+package com.basworld_backend.service;
+
+import com.basworld_backend.dto.CategoryDTO;
+import com.basworld_backend.entity.Category;
+import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.mapper.CategoryMapper;
+import com.basworld_backend.repository.CategoryRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+public class CategoryServiceImpl implements CategoryService {
+
+    private final CategoryRepository categoryRepository;
+    private final CategoryMapper categoryMapper;
+
+    public CategoryServiceImpl(CategoryRepository categoryRepository, CategoryMapper categoryMapper) {
+        this.categoryRepository = categoryRepository;
+        this.categoryMapper = categoryMapper;
+    }
+
+    @Override
+    public CategoryDTO createCategory(CategoryDTO categoryDTO) {
+        validateCategoryNameAndProductType(categoryDTO.getName(), categoryDTO.getProductType());
+
+        Category category = categoryMapper.toCategory(categoryDTO);
+        Category saved = categoryRepository.save(category);
+        return categoryMapper.toCategoryDTO(saved);
+    }
+
+    @Override
+    public CategoryDTO getCategoryById(Long id) {
+        Category category = verifyById(id);
+        return categoryMapper.toCategoryDTO(category);
+    }
+
+    @Override
+    public List<CategoryDTO> getAllCategories() {
+        List<Category> categories = categoryRepository.findAll();
+        return categoryMapper.toCategoryDTOList(categories);
+    }
+
+    @Override
+    public List<CategoryDTO> getCategoriesByProductType(ProductType productType) {
+        List<Category> categories = categoryRepository.findByProductType(productType);
+        return categoryMapper.toCategoryDTOList(categories);
+    }
+
+    @Override
+    public List<CategoryDTO> getActiveCategories() {
+        List<Category> categories = categoryRepository.findByIsActive(true);
+        return categoryMapper.toCategoryDTOList(categories);
+    }
+
+    @Override
+    public CategoryDTO updateCategory(Long id, CategoryDTO categoryDTO) {
+        Category category = verifyById(id);
+
+        if (!category.getName().equals(categoryDTO.getName())) {
+            validateCategoryNameAndProductType(categoryDTO.getName(), category.getProductType());
+        }
+
+        category.setName(categoryDTO.getName());
+        category.setIsActive(categoryDTO.getIsActive());
+
+        Category updated = categoryRepository.save(category);
+        return categoryMapper.toCategoryDTO(updated);
+    }
+
+    @Override
+    public void deleteCategory(Long id) {
+        Category category = verifyById(id);
+        categoryRepository.delete(category);
+    }
+
+    @Override
+    public void activateCategory(Long id) {
+        Category category = verifyById(id);
+        category.setIsActive(true);
+        categoryRepository.save(category);
+    }
+
+    @Override
+    public void deactivateCategory(Long id) {
+        Category category = verifyById(id);
+        category.setIsActive(false);
+        categoryRepository.save(category);
+    }
+
+    private Category verifyById(Long id){
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Category not found with id: " + id
+                ));
+    }
+
+    private void validateCategoryNameAndProductType(String name, ProductType productType) {
+        categoryRepository.findByNameAndProductType(name, productType)
+                .ifPresent(existing -> {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Category with name '" + name + "' already exists for product type " + productType
+                    );
+                });
+    }
+}
