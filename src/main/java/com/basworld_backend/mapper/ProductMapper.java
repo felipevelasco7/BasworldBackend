@@ -7,24 +7,38 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProductMapper {
 
-    public ProductDTO toProductDTO(Product product) {
-        ProductDTO dto = new ProductDTO();
-        dto.setId(product.getId());
-        dto.setName(product.getName());
-        dto.setDescription(product.getDescription());
-        dto.setStatus(product.getStatus());
-        dto.setProductType(product.getProductType() != null ? product.getProductType().getName() : null);
-        dto.setCategoryId(product.getCategory() != null ? product.getCategory().getId() : null);
-        dto.setSubcategoryId(product.getSubcategory() != null ? product.getSubcategory().getId() : null);
-        return dto;
+    public ProductDTO toProductDTO(Product product){
+        if (product == null) {return null;}
+
+        ProductDTO productDTO=new ProductDTO();
+        productDTO.setId(product.getId());
+        productDTO.setName(product.getName());
+        productDTO.setDescription(product.getDescription());
+        productDTO.setStatus(product.getStatus());
+        productDTO.setProductType(product.getProductType());
+
+        if (product.getCategory() != null) {
+            productDTO.setCategoryId(product.getCategory().getId());
+            productDTO.setCategoryName(product.getCategory().getName());
+        }
+
+        if (product.getSubcategory() != null) {
+            productDTO.setSubcategoryId(product.getSubcategory().getId());
+            productDTO.setSubcategoryName(product.getSubcategory().getName());
+        }
+        return productDTO;
     }
 
-    public Product convertToProduct(ProductDTO dto) {
-        Product product = new Product();
-        product.setName(dto.getName());
-        product.setDescription(dto.getDescription());
-        product.setStatus(dto.getStatus());
-        // productType, category, subcategory resolved via repositories in the service layer sprint
+    public Product convertToProduct(ProductDTO productDTO){
+        if (productDTO == null) {
+            return null;
+        }
+        Product product=new Product();
+        product.setName(productDTO.getName());
+        product.setDescription(productDTO.getDescription());
+        product.setStatus(productDTO.getStatus());
+        product.setProductType(productDTO.getProductType());
+
         return product;
     }
 }

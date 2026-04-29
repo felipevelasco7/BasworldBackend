@@ -12,19 +12,17 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductFilterDTO {
-    //this is for when someone is trying to filter a list
-
     private String name;
 
     private Long productTypeId;
 
-    private ProductStatus status;
+    private Status status;
 
+    private Long subcategoryId;
     private Long categoryId;
 
     private String depotName;
 
     private Boolean available;
 
-    private OfferingMode offeringMode;
 }

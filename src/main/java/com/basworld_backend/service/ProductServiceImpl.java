@@ -13,7 +13,9 @@ import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
+import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.repository.ProductTypeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -31,47 +34,60 @@ public class ProductServiceImpl implements ProductService {
     private final ProductDepotRepository productDepotRepository;
     private final ProductTypeRepository productTypeRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, ProductTypeRepository productTypeRepository) {
+    private final CategoryRepository categoryRepository;
+    private final SubcategoryRepository subcategoryRepository;
+
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, ProductTypeRepository productTypeRepository, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.depotRepository = depotRepository;
         this.productDepotRepository = productDepotRepository;
         this.productTypeRepository = productTypeRepository;
+        this.categoryRepository = categoryRepository;
+        this.subcategoryRepository = subcategoryRepository;
     }
 
     @Override
     public ProductDTO createProduct(ProductDTO productDTO) {
+        Category category = verifyCategoryExists(productDTO.getCategoryId());
+        Subcategory subcategory = verifySubcategoryExists(productDTO.getSubcategoryId());
+        validateSubcategoryBelongsToCategory(subcategory, category);
+
+
         Product product = new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
-        // TODO: resolve category, subcategory entities (service layer sprint)
-        if (productDTO.getProductType() != null) {
-            productTypeRepository.findByName(productDTO.getProductType())
-                    .ifPresent(product::setProductType);
-        }
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : Status.DRAFT);
+        product.setProductType(productDTO.getProductType());
+
+        product.setCategory(category);
+        product.setSubcategory(subcategory);
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
     @Override
-    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filter) {
+    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
         List<Product> productList = productRepository.findAll();
 
-        if (filter.getCategoryId() != null) {
-            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filter.getCategoryId()));
-        }
-        if (filter.getProductTypeId() != null) {
-            productList.removeIf(p -> p.getProductType() == null || !p.getProductType().getId().equals(filter.getProductTypeId()));
-        }
-        if (filter.getStatus() != null) {
-            productList.removeIf(p -> !filter.getStatus().equals(p.getStatus()));
+        if (filterDTO.getCategoryId() != null) {
+            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filterDTO.getCategoryId()));
         }
 
-        List<ProductDTO> result = new ArrayList<>();
-        for (Product product : productList) {
-            result.add(productMapper.toProductDTO(product));
+        if (filterDTO.getSubcategoryId() != null) {
+            productList.removeIf(p -> p.getSubcategory() == null || !p.getSubcategory().getId().equals(filterDTO.getSubcategoryId()));
         }
-        return result;
+
+        if (filterDTO.getProductType() != null) {
+            productList.removeIf(product -> !product.getProductType().equals(filterDTO.getProductType()));
+        }
+
+        if (filterDTO.getStatus() != null) {
+            productList.removeIf(product -> !product.getStatus().equals(filterDTO.getStatus()));
+        }
+
+        return productList.stream()
+                .map(productMapper::toProductDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -144,42 +160,98 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<ProductDTO> getAllProducts() {
         List<ProductDTO> products = new ArrayList<>();
-        for (Product product : productRepository.findAll()) {
-            products.add(productMapper.toProductDTO(product));
-        }
-        return products;
+            return productRepository.findAll().stream()
+                    .map(productMapper::toProductDTO)
+                    .collect(Collectors.toList()); 
+
     }
 
     @Override
     public void deleteProduct(Long id) {
-        productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
-        productRepository.deleteById(id);
+        Product product = verifyProductExists(id);
+        productRepository.delete(product);
     }
 
     @Override
     public ProductDTO updateProduct(Long id, ProductDTO productDTO) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+        Product product = verifyProductExists(id);
+        Category category = verifyCategoryExists(productDTO.getCategoryId());
+        Subcategory subcategory = verifySubcategoryExists(productDTO.getSubcategoryId());
+        validateSubcategoryBelongsToCategory(subcategory, category);
+
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : product.getStatus());
-        // TODO: resolve category, subcategory entities (service layer sprint)
-        if (productDTO.getProductType() != null) {
-            productTypeRepository.findByName(productDTO.getProductType())
-                    .ifPresent(product::setProductType);
-        }
+        product.setProductType(productDTO.getProductType());
+
+        product.setCategory(category);
+        product.setSubcategory(subcategory);
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
     @Override
     public ProductDTO getProductById(Long id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
-        return productMapper.toProductDTO(product);
+        Product incomingproduct = verifyProductExists(id);
+        return productMapper.toProductDTO(incomingproduct);
     }
 
-    private static ProductAvailabilityDTO getAvailabilityDTO(ProductDepot productDepot) {
+    @Override
+    public List<ProductDTO> getProductsByCategory(Long categoryId) {
+        verifyCategoryExists(categoryId);
+        List<Product> products = productRepository.findByCategoryId(categoryId);
+        List<ProductDTO> productDTOs = new ArrayList<>();
+        for (Product product : products) {
+            productDTOs.add(productMapper.toProductDTO(product));
+        }
+        return productDTOs;
+    }
+
+    @Override
+    public List<ProductDTO> getProductsBySubcategory(Long subcategoryId) {
+        verifySubcategoryExists(subcategoryId);
+        List<Product> products = productRepository.findBySubcategoryId(subcategoryId);
+        List<ProductDTO> productDTOs = new ArrayList<>();
+        for (Product product : products) {
+            productDTOs.add(productMapper.toProductDTO(product));
+        }
+        return productDTOs;
+    }
+
+    private Product verifyProductExists(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found with id: " + id
+                ));
+    }
+
+    private Category verifyCategoryExists(Long categoryId) {
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Category not found with id: " + categoryId
+                ));
+    }
+
+    private Subcategory verifySubcategoryExists(Long subcategoryId) {
+        return subcategoryRepository.findById(subcategoryId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Subcategory not found with id: " + subcategoryId
+                ));
+    }
+
+    private void validateSubcategoryBelongsToCategory(Subcategory subcategory, Category category) {
+        if (!subcategory.getCategory().getId().equals(category.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Subcategory with id " + subcategory.getId() +
+                            " does not belong to category with id " + category.getId()
+            );
+        }
+    }
+
+        private static ProductAvailabilityDTO getAvailabilityDTO(ProductDepot productDepot) {
         ProductAvailabilityDTO dto = new ProductAvailabilityDTO();
 
         dto.setProductId(productDepot.getProduct().getId());

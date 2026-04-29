@@ -6,22 +6,25 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
 @Entity
-@Table(name = "subcategories")
+@Table(name = "subcategories", uniqueConstraints = {@UniqueConstraint(columnNames = {"category_id", "name"})})
+
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class Subcategory {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
-
-    @Column(name = "is_active")
-    private boolean active;
-
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, name = "is_active")
+    private Boolean isActive;
+
 }

@@ -27,8 +27,11 @@ public class ProductDTO {
     @NotNull(message = "Product type is required")
     private ProductTypeName productType;
 
-    @NotNull(message = "Category is required")
+    @NotNull(message = "Category ID is required")
     private Long categoryId;
+    private String categoryName;
 
+    @NotNull(message = "Subcategory ID is required")
     private Long subcategoryId;
+    private String subcategoryName;
 }
