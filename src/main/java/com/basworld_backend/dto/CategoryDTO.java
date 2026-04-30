@@ -22,8 +22,7 @@ public class CategoryDTO {
     @NotNull(message = "Product type is required (PHYSICAL, DOCUMENT, or SERVICE)")
     private ProductType productType;
 
-    @NotNull(message = "Active status is required")
-    private Boolean isActive;
+    private Boolean isActive= false;
 
     @Valid
     private List<SubcategoryDTO> subcategories;
