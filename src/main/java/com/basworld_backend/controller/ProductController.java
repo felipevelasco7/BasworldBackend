@@ -29,10 +29,10 @@ public class ProductController {
     }
 
     /**
-     * GET /api/v1/products?subcategoryId=10
-     * GET /api/v1/products?categoryId=5
-     * GET /api/v1/products?categoryId=5&subcategoryId=10
-     * GET /api/v1/products?productType=PHYSICAL&status=PUBLISHED&categoryId=5
+     * GET /products?subcategoryId=10
+     * GET /products?categoryId=5
+     * GET /products?categoryId=5&subcategoryId=10
+     * GET /products?productType=PHYSICAL&status=PUBLISHED&categoryId=5
      */
     @GetMapping
     public ResponseEntity<List<ProductDTO>> getAllProducts(

@@ -58,12 +58,17 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public CategoryDTO updateCategory(Long id, CategoryDTO categoryDTO) {
         Category category = verifyById(id);
+        boolean nameChanged = !category.getName().equals(categoryDTO.getName());
+        boolean productTypeChanged = !category.getProductType().equals(categoryDTO.getProductType());
 
-        if (!category.getName().equals(categoryDTO.getName())) {
-            validateCategoryNameAndProductType(categoryDTO.getName(), category.getProductType());
+        if (nameChanged || productTypeChanged) {
+            validateCategoryNameAndProductType(
+                categoryDTO.getName(), 
+                categoryDTO.getProductType()  
+            );
         }
-
         category.setName(categoryDTO.getName());
+        category.setProductType(categoryDTO.getProductType()); 
         category.setIsActive(categoryDTO.getIsActive());
 
         Category updated = categoryRepository.save(category);

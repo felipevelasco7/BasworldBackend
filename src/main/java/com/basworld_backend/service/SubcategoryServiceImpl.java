@@ -60,15 +60,23 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public SubcategoryDTO updateSubcategory(Long id, SubcategoryDTO subcategoryDTO) {
         Subcategory subcategory = verifySubcategoryExists(id);
-
-        // Check for duplicate name (exclude current)
+        boolean categoryChanged = !subcategory.getCategory().getId().equals(subcategoryDTO.getCategoryId());
+        Category newCategory = subcategory.getCategory();
+        
+        if (categoryChanged) {
+            newCategory = verifyCategoryExists(subcategoryDTO.getCategoryId());
+        }
         if (!subcategory.getName().equals(subcategoryDTO.getName())) {
-            validateSubcategoryNameAndCategory(subcategoryDTO.getName(), subcategory.getCategory().getId());
+            validateSubcategoryNameAndCategory(subcategoryDTO.getName(), newCategory.getId());
         }
 
         subcategory.setName(subcategoryDTO.getName());
         subcategory.setIsActive(subcategoryDTO.getIsActive());
-
+        
+        if (categoryChanged) {
+            subcategory.setCategory(newCategory);
+        }
+        
         Subcategory updated = subcategoryRepository.save(subcategory);
         return subcategoryMapper.toSubcategoryDTO(updated);
     }

@@ -4,7 +4,8 @@ Content-Type: application/json
 
 {
   "name": "Tires",
-  "productType": "PHYSICAL"
+  "productType": "PHYSICAL",
+  "categoryId": 1
 }
 
 ### Create product (no status → should default to DRAFT)

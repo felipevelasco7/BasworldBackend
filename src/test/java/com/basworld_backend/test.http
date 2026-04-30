@@ -82,8 +82,8 @@ PUT {{host}}/categories/1
 Content-Type: application/json
 
 {
-  "name": "Updated Electronics",
-  "productType": "PHYSICAL",
+  "name": "Updated tires to doc",
+  "productType": "DOCUMENT",
   "isActive": false
 }
 
@@ -245,7 +245,7 @@ Content-Type: application/json
 ###
 
 ### Step 3: Get all subcategories for Furniture
-GET {{host}}/categories/1/subcategories?categoryId=1
+GET {{host}}/categories/2/subcategories?categoryId=2
 Content-Type: application/json
 
 ###
@@ -254,13 +254,13 @@ GET {{host}}/categories/1/subcategories/active?categoryId=1
 Content-Type: application/json
 
 ###
-### Step 5: Update subcategory
-PUT {{host}}/categories/1/subcategories/1
+### Step 5: Update subcategory  {{host}}/categories/{catID}/subcategories/{SubcatID}
+PUT {{host}}/categories/2/subcategories/7
 Content-Type: application/json
 
 {
-  "name": "Office Chairs",
-  "categoryId": 2,
+  "name": "changed parent category",
+  "categoryId": 3,
   "isActive": true
 }
 
