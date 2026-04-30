@@ -33,7 +33,7 @@ public class SubcategoryController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SubcategoryDTO>> getSubcategoriesByCategoryId(@RequestParam Long categoryId) {
+    public ResponseEntity<List<SubcategoryDTO>> getSubcategoriesByCategoryId(@PathVariable Long categoryId) {
         List<SubcategoryDTO> subcategories = subcategoryService.getSubcategoriesByCategoryId(categoryId);
         return ResponseEntity.ok(subcategories);
     }
