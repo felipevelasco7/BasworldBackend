@@ -20,7 +20,7 @@ public class Depot {
 
     private String location;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "country_id", nullable = false)
     private Country country;
 }

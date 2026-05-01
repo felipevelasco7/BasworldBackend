@@ -17,12 +17,12 @@ public class ProductDepot {
     private ProductDepotId id;
 
     @MapsId("productId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "product_id")
     private Product product;
 
     @MapsId("depotId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "depot_id")
     private Depot depot;
 

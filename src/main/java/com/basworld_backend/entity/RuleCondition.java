@@ -16,7 +16,7 @@ public class RuleCondition {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "rule_id", nullable = false)
     private ProductRule rule;
 

@@ -21,7 +21,7 @@ public class Category {
     @Column(name = "is_active")
     private boolean active;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "product_type_id", nullable = false)
     private ProductType productType;
 }

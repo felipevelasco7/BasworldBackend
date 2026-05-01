@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.io.Serializable;
 
+//this represents the composite key. in intellij this is the way it makes it composite in mysql
 @Embeddable
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
