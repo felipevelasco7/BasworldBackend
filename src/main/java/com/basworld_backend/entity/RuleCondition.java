@@ -24,5 +24,6 @@ public class RuleCondition {
 
     private String operator;
 
+    @Column(name = "condition_value")
     private String value;
 }
