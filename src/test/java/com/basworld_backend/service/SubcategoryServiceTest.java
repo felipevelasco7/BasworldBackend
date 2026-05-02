@@ -153,22 +153,41 @@ class SubcategoryServiceTest {
         assertThat(result.get(0).getIsActive()).isTrue();
     }
 
+
     @Test
     void testUpdateSubcategorySuccess() {
         SubcategoryDTO updateDTO = new SubcategoryDTO();
         updateDTO.setName("Updated Smartphones");
         updateDTO.setIsActive(false);
+        updateDTO.setCategoryId(1L);
 
-        when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(subcategory));
+        Subcategory existingSubcategory = new Subcategory();
+        existingSubcategory.setId(10L);
+        existingSubcategory.setName("Smartphones");
+        existingSubcategory.setIsActive(true);
+        existingSubcategory.setCategory(category);
+
+        SubcategoryDTO expectedDTO = new SubcategoryDTO();
+        expectedDTO.setId(10L);
+        expectedDTO.setName("Updated Smartphones");
+        expectedDTO.setIsActive(false);
+        expectedDTO.setCategoryId(1L);
+
+        when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(existingSubcategory));
         when(subcategoryRepository.findByNameAndCategoryId("Updated Smartphones", 1L))
                 .thenReturn(Optional.empty());
-        when(subcategoryRepository.save(subcategory)).thenReturn(subcategory);
-        when(subcategoryMapper.toSubcategoryDTO(subcategory)).thenReturn(subcategoryDTO);
+        when(subcategoryRepository.save(existingSubcategory)).thenReturn(existingSubcategory);
+        when(subcategoryMapper.toSubcategoryDTO(existingSubcategory)).thenReturn(expectedDTO);
 
         SubcategoryDTO result = subcategoryService.updateSubcategory(10L, updateDTO);
 
         assertThat(result).isNotNull();
-        verify(subcategoryRepository).save(subcategory);
+        assertThat(result.getName()).isEqualTo("Updated Smartphones");
+        assertThat(result.getIsActive()).isFalse();
+        assertThat(result.getCategoryId()).isEqualTo(1L);
+        verify(subcategoryRepository).findById(10L);
+        verify(subcategoryRepository).findByNameAndCategoryId("Updated Smartphones", 1L);
+        verify(subcategoryRepository).save(existingSubcategory);
     }
 
     @Test
