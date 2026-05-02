@@ -134,6 +134,7 @@ class CategoryServiceTest {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setName("Updated Electronics");
         updateDTO.setIsActive(false);
+        updateDTO.setProductType(ProductType.PHYSICAL);
 
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
         when(categoryRepository.findByNameAndProductType("Updated Electronics", ProductType.PHYSICAL))
