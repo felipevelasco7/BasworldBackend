@@ -7,12 +7,14 @@ import com.basworld_backend.entity.*;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -53,51 +55,35 @@ public class ProductServiceImpl implements ProductService {
     //TODO: Unit test this
     @Override
     public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
-        List<Product> productList = productRepository.findAll();
-
-        if (filterDTO.getCategoryId() != null) {
-            productList.removeIf(p -> !p.getCategory().getId().equals(filterDTO.getCategoryId()));
-        }
-
-        if (filterDTO.getSubcategoryId() != null) {
-            productList.removeIf(p -> !p.getSubcategory().getId().equals(filterDTO.getSubcategoryId()));
-        }
-
-        if (filterDTO.getProductType() != null) {
-            productList.removeIf(product -> !product.getProductType().equals(filterDTO.getProductType()));
-        }
-
-        if (filterDTO.getStatus() != null) {
-            productList.removeIf(product -> !product.getStatus().equals(filterDTO.getStatus()));
-        }
-
-        return productList.stream()
+        return productRepository.findAll(ProductSpecification.filter(filterDTO))
+                .stream()
                 .map(productMapper::toProductDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public ProductFilterOptionsDTO getFilterOptions() {
-        ProductFilterOptionsDTO productFilterOptionsDTO = new ProductFilterOptionsDTO();
-
-        List<ProductType> productTypeList = List.of(ProductType.values());
-        List<Status> statusList = List.of((Status.values()));
-
-        productFilterOptionsDTO.setProductTypes(productTypeList);
-        productFilterOptionsDTO.setStatuses(statusList);
-
-        return productFilterOptionsDTO;
+        return new ProductFilterOptionsDTO(
+                Arrays.asList(ProductType.values()),
+                Arrays.asList(Status.values()),
+                categoryRepository.findByIsActive(true)
+                        .stream()
+                        .map(Category::getName)
+                        .collect(Collectors.toList()),
+                subcategoryRepository.findAll()
+                        .stream()
+                        .filter(Subcategory::getIsActive)
+                        .map(Subcategory::getName)
+                        .collect(Collectors.toList())
+        );
     }
 
     @Override
     public List<ProductDTO> getAllProducts() {
-        List<Product> products = productRepository.findAll();
-        List<ProductDTO> productDTOs = new ArrayList<>();
-        for(Product product : products){
-            productDTOs.add(productMapper.toProductDTO(product));
-        }
-        return productDTOs;
-
+        return productRepository.findAll()
+                .stream()
+                .map(productMapper::toProductDTO)
+                .collect(Collectors.toList());
     }
 
     @Override

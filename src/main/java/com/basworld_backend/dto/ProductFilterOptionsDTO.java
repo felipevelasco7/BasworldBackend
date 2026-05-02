@@ -17,5 +17,7 @@ public class ProductFilterOptionsDTO {
 
     private List<ProductType> productTypes;
     private List<Status> statuses;
+    private List<String> categoryNames;
+    private List<String> subcategoryNames;
 
 }
