@@ -36,14 +36,21 @@ public class ProductController {
      */
     @GetMapping
     public ResponseEntity<List<ProductDTO>> getAllProducts(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) String subcategoryName,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long subcategoryId,
             @RequestParam(required = false) ProductType productType,
             @RequestParam(required = false) Status status) {
 
         ProductFilterDTO filterDTO = new ProductFilterDTO();
+        filterDTO.setName(name);
         filterDTO.setCategoryId(categoryId);
         filterDTO.setSubcategoryId(subcategoryId);
+        filterDTO.setCategoryName(categoryName);
+        filterDTO.setSubcategoryName(subcategoryName);
+
         filterDTO.setProductType(productType);
         filterDTO.setStatus(status);
 

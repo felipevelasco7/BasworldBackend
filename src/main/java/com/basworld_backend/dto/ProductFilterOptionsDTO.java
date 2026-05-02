@@ -17,8 +17,10 @@ import java.util.List;
 public class ProductFilterOptionsDTO {
     //These are for the dropdown menus.
 
-    private List<ProductTypeName> productTypes;
-    private List<ProductStatus> statuses;
+    private List<ProductType> productTypes;
+    private List<Status> statuses;
+    private List<String> categoryNames;
+    private List<String> subcategoryNames;
 
     private List<String> depots;
     private List<String> availability;

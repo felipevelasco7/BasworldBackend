@@ -15,6 +15,7 @@ import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.repository.ProductTypeRepository;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -67,103 +69,35 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
-        List<Product> productList = productRepository.findAll();
-
-        if (filterDTO.getCategoryId() != null) {
-            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filterDTO.getCategoryId()));
-        }
-
-        if (filterDTO.getSubcategoryId() != null) {
-            productList.removeIf(p -> p.getSubcategory() == null || !p.getSubcategory().getId().equals(filterDTO.getSubcategoryId()));
-        }
-
-        if (filterDTO.getProductType() != null) {
-            productList.removeIf(product -> !product.getProductType().equals(filterDTO.getProductType()));
-        }
-
-        if (filterDTO.getStatus() != null) {
-            productList.removeIf(product -> !product.getStatus().equals(filterDTO.getStatus()));
-        }
-
-        return productList.stream()
+        return productRepository.findAll(ProductSpecification.filter(filterDTO))
+                .stream()
                 .map(productMapper::toProductDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public ProductFilterOptionsDTO getFilterOptions() {
-        ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
-
-        dto.setProductTypes(List.of(ProductTypeName.values()));
-        dto.setStatuses(List.of(ProductStatus.values()));
-
-        List<Depot> depots = depotRepository.findAll();
-        List<String> depotNames = new ArrayList<>();
-
-        for (Depot depot : depots) {
-            if (depot.getName() != null && !depotNames.contains(depot.getName())) {
-                depotNames.add(depot.getName());
-            }
-        }
-
-        dto.setDepots(depotNames);
-        dto.setAvailability(List.of("true", "false"));
-        dto.setOfferingModes(List.of(OfferingMode.values()));
-
-        return dto;
-    }
-
-    @Override
-    public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(ProductFilterDTO filter) {
-        List<ProductDepot> productDepots = productDepotRepository.findAll();
-
-        if (filter.getName() != null) {
-            productDepots.removeIf(productDepot -> productDepot.getProduct() == null || productDepot.getProduct().getName() == null ||
-                            !productDepot.getProduct().getName()
-                                    .toLowerCase()
-                                    .contains(filter.getName().toLowerCase())
-            );
-        }
-
-        if (filter.getDepotName() != null) {
-            productDepots.removeIf(productDepot ->
-                    productDepot.getDepot() == null ||
-                            productDepot.getDepot().getName() == null ||
-                            !productDepot.getDepot().getName().equals(filter.getDepotName())
-            );
-        }
-
-        if (filter.getAvailable() != null) {
-            productDepots.removeIf(productDepot ->
-                    productDepot.isAvailable() != filter.getAvailable()
-            );
-        }
-
-        if (filter.getOfferingMode() != null) {
-            productDepots.removeIf(productDepot ->
-                    productDepot.getOfferingMode() == null ||
-                            !productDepot.getOfferingMode().equals(filter.getOfferingMode())
-            );
-        }
-
-        List<ProductAvailabilityDTO> result = new ArrayList<>();
-
-        for (ProductDepot productDepot : productDepots) {
-            ProductAvailabilityDTO dto = getAvailabilityDTO(productDepot);
-
-            result.add(dto);
-        }
-
-        return result;
+        return new ProductFilterOptionsDTO(
+                Arrays.asList(ProductType.values()),
+                Arrays.asList(Status.values()),
+                categoryRepository.findByIsActive(true)
+                        .stream()
+                        .map(Category::getName)
+                        .collect(Collectors.toList()),
+                subcategoryRepository.findAll()
+                        .stream()
+                        .filter(Subcategory::getIsActive)
+                        .map(Subcategory::getName)
+                        .collect(Collectors.toList())
+        );
     }
 
     @Override
     public List<ProductDTO> getAllProducts() {
-        List<ProductDTO> products = new ArrayList<>();
-            return productRepository.findAll().stream()
-                    .map(productMapper::toProductDTO)
-                    .collect(Collectors.toList()); 
-
+        return productRepository.findAll()
+                .stream()
+                .map(productMapper::toProductDTO)
+                .collect(Collectors.toList());
     }
 
     @Override

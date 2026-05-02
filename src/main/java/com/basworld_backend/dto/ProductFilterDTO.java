@@ -12,6 +12,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductFilterDTO {
+    private Long categoryId;
+    private Long subcategoryId;
+    private String categoryName;
+    private String subcategoryName;
+
     private String name;
 
     private Long productTypeId;
