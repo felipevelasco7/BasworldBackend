@@ -1,7 +1,6 @@
 package com.basworld_backend.dto;
 
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.Status;
+import com.basworld_backend.entity.enums.ProductStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,11 +14,9 @@ public class ProductFilterDTO {
 
     private String name;
 
-    private ProductType productType;
+    private Long productTypeId;
 
-    private Status status;
+    private ProductStatus status;
 
-    //will be a category type later
-    private String category;
-
+    private Long categoryId;
 }
