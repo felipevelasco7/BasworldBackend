@@ -6,7 +6,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -20,28 +19,27 @@ public class DepotController {
 
     @PostMapping("/create")
     public ResponseEntity<DepotDTO> createDepot(@Valid @RequestBody DepotDTO dto) {
-        DepotDTO created = service.create(dto);
-        return ResponseEntity.created(URI.create("/depots/" + created.getId())).body(created);
+        return ResponseEntity.ok(service.createDepot(dto));
     }
 
     @GetMapping
     public ResponseEntity<List<DepotDTO>> getAllDepots() {
-        return ResponseEntity.ok(service.findAll());
+        return ResponseEntity.ok(service.getAllDepots());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<DepotDTO> getDepotById(@PathVariable Long id) {
-        return service.findById(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ok(service.getDepotById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<DepotDTO> updateDepot(@PathVariable Long id, @Valid @RequestBody DepotDTO dto) {
-        return ResponseEntity.ok(service.update(id, dto));
+        return ResponseEntity.ok(service.updateDepot(id, dto));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDepot(@PathVariable Long id) {
-        service.delete(id);
+        service.deleteDepot(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,0 +1,80 @@
+package com.basworld_backend.service;
+
+import com.basworld_backend.dto.DepotDTO;
+import com.basworld_backend.entity.Country;
+import com.basworld_backend.entity.Depot;
+import com.basworld_backend.mapper.DepotMapper;
+import com.basworld_backend.repository.DepotRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class DepotServiceImpl implements DepotService {
+    private final DepotRepository depotRepository;
+    private final DepotMapper depotMapper;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    public DepotServiceImpl(DepotRepository repo, DepotMapper mapper) {
+        this.depotRepository = repo;
+        this.depotMapper = mapper;
+    }
+
+    @Override
+    public DepotDTO createDepot(DepotDTO depotDTO) {
+        Depot depot = depotMapper.convertToDepot(depotDTO);
+        depot.setCountry(resolveCountry(depotDTO.getCountryId()));
+        return depotMapper.toDepotDTO(depotRepository.save(depot));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DepotDTO> getAllDepots() {
+        return depotRepository.findAll().stream().map(depotMapper::toDepotDTO).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DepotDTO getDepotById(Long id) {
+        Depot depot = depotRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
+        return depotMapper.toDepotDTO(depot);
+    }
+
+    @Override
+    public DepotDTO updateDepot(Long id, DepotDTO depotDTO) {
+        Depot existing = depotRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
+        existing.setName(depotDTO.getName());
+        existing.setLocation(depotDTO.getLocation());
+        if (depotDTO.getCountryId() != null) {
+            existing.setCountry(resolveCountry(depotDTO.getCountryId()));
+        }
+        Depot saved = depotRepository.save(existing);
+        return depotMapper.toDepotDTO(saved);
+    }
+
+    @Override
+    public void deleteDepot(Long id) {
+        if (!depotRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found");
+        }
+        depotRepository.deleteById(id);
+    }
+
+    private Country resolveCountry(Long countryId) {
+        Country country = entityManager.find(Country.class, countryId);
+        if (country == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Country not found");
+        }
+        return country;
+    }
+} 
