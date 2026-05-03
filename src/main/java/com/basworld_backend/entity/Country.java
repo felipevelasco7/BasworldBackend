@@ -20,4 +20,7 @@ public class Country {
 
     @Column(unique = true, nullable = false)
     private String code;
+
+    @Column
+    private String currency;
 }

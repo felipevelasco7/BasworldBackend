@@ -33,4 +33,10 @@ public class ProductDepot {
 
     @Enumerated(EnumType.STRING)
     private OfferingMode offeringMode;
+
+    @Column
+    private Long cost;
+
+    @Column
+    private Long price;
 }
