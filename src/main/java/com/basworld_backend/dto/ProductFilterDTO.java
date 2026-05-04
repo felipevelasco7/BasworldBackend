@@ -1,5 +1,6 @@
 package com.basworld_backend.dto;
 
+import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,6 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductFilterDTO {
+    //this is for when someone is trying to filter a list
 
     private String name;
 
@@ -19,4 +21,10 @@ public class ProductFilterDTO {
     private ProductStatus status;
 
     private Long categoryId;
+
+    private String depotName;
+
+    private Boolean available;
+
+    private OfferingMode offeringMode;
 }

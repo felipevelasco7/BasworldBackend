@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProductFilterOptionsDTO {
+    //These are for the dropdown menus.
 
     private List<ProductTypeName> productTypes;
     private List<ProductStatus> statuses;
