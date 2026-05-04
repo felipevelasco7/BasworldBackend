@@ -2,7 +2,7 @@ package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.List;
 public class ProductFilterOptionsDTO {
     //These are for the dropdown menus.
 
-    private List<ProductTypeName> productTypes;
+    private List<ProductType> productTypes;
     private List<ProductStatus> statuses;
 
     private List<String> depots;

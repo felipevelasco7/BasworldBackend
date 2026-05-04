@@ -1,6 +1,6 @@
 package com.basworld_backend.entity;
 
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,5 +24,5 @@ public class Category {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "product_type")
-    private ProductTypeName productType;
+    private ProductType productType;
 }

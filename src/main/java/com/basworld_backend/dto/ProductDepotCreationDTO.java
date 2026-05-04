@@ -1,0 +1,31 @@
+package com.basworld_backend.dto;
+
+import com.basworld_backend.entity.enums.OfferingMode;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class ProductDepotCreationDTO {
+
+    @NotNull
+    private Long productId;
+    @NotNull
+    private Long depotId;
+    @NotNull
+    private Long stockQuantity;
+    @NotNull
+    private Long cost;
+    @NotNull
+    private Long price;
+    @NotNull
+    private Boolean available;
+    @NotNull
+    private OfferingMode offeringMode;
+}

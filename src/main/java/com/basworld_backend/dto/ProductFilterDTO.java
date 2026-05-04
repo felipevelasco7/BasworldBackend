@@ -2,7 +2,7 @@ package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,7 +17,7 @@ public class ProductFilterDTO {
 
     private String name;
 
-    private ProductTypeName productType;
+    private ProductType productType;
 
     private ProductStatus status;
 

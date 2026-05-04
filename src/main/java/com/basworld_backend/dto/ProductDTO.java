@@ -1,7 +1,7 @@
 package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.ProductStatus;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,7 +23,7 @@ public class ProductDTO {
 
     private ProductStatus status;
 
-    private ProductTypeName productType;
+    private ProductType productType;
 
     private Long categoryId;
 

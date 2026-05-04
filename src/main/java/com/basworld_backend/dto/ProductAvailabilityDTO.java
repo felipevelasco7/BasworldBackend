@@ -7,6 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductAvailabilityDTO {
+    //Going outwards, NO NEED FOR VALIDATION
 
     public Long productId ;
     public String productName;

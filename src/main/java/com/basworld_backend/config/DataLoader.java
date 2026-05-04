@@ -2,7 +2,7 @@ package com.basworld_backend.config;
 
 import com.basworld_backend.entity.*;
 import com.basworld_backend.entity.enums.ProductStatus;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -62,12 +62,12 @@ public class DataLoader implements CommandLineRunner {
         String[] serviceCats  = {"Maintenance", "Inspection"};
         String[] documentCats = {"Insurance", "Warranty"};
 
-        for (String name : physicalCats) saveCategory(name, ProductTypeName.PHYSICAL);
-        for (String name : serviceCats)  saveCategory(name, ProductTypeName.SERVICE);
-        for (String name : documentCats) saveCategory(name, ProductTypeName.DOCUMENT);
+        for (String name : physicalCats) saveCategory(name, ProductType.PHYSICAL);
+        for (String name : serviceCats)  saveCategory(name, ProductType.SERVICE);
+        for (String name : documentCats) saveCategory(name, ProductType.DOCUMENT);
     }
 
-    private void saveCategory(String name, ProductTypeName productType) {
+    private void saveCategory(String name, ProductType productType) {
         Category category = new Category();
         category.setName(name);
         category.setActive(true);
@@ -106,16 +106,16 @@ public class DataLoader implements CommandLineRunner {
     private void seedProducts() {
         if (productRepository.count() > 0) return;
 
-        Category tyres       = categoryRepository.findByProductType(ProductTypeName.PHYSICAL).get(0);
-        Category maintenance = categoryRepository.findByProductType(ProductTypeName.SERVICE).get(0);
-        Category insurance   = categoryRepository.findByProductType(ProductTypeName.DOCUMENT).get(0);
+        Category tyres       = categoryRepository.findByProductType(ProductType.PHYSICAL).get(0);
+        Category maintenance = categoryRepository.findByProductType(ProductType.SERVICE).get(0);
+        Category insurance   = categoryRepository.findByProductType(ProductType.DOCUMENT).get(0);
 
         Object[][] products = {
-                {"Winter Tyre Set 22.5\"",  "Heavy-duty winter tyres for trucks.",  ProductStatus.ACTIVE, ProductTypeName.PHYSICAL, tyres},
-                {"Summer Tyre Set 22.5\"",  "Standard summer tyres for trucks.",    ProductStatus.ACTIVE, ProductTypeName.PHYSICAL, tyres},
-                {"Annual Maintenance",      "Full vehicle maintenance package.",     ProductStatus.ACTIVE, ProductTypeName.SERVICE,  maintenance},
-                {"Road Inspection",         "Roadworthiness inspection service.",    ProductStatus.DRAFT,  ProductTypeName.SERVICE,  maintenance},
-                {"Fleet Insurance Policy",  "Comprehensive fleet insurance.",        ProductStatus.ACTIVE, ProductTypeName.DOCUMENT, insurance},
+                {"Winter Tyre Set 22.5\"",  "Heavy-duty winter tyres for trucks.",  ProductStatus.ACTIVE, ProductType.PHYSICAL, tyres},
+                {"Summer Tyre Set 22.5\"",  "Standard summer tyres for trucks.",    ProductStatus.ACTIVE, ProductType.PHYSICAL, tyres},
+                {"Annual Maintenance",      "Full vehicle maintenance package.",     ProductStatus.ACTIVE, ProductType.SERVICE,  maintenance},
+                {"Road Inspection",         "Roadworthiness inspection service.",    ProductStatus.DRAFT,  ProductType.SERVICE,  maintenance},
+                {"Fleet Insurance Policy",  "Comprehensive fleet insurance.",        ProductStatus.ACTIVE, ProductType.DOCUMENT, insurance},
         };
 
         for (Object[] p : products) {
@@ -123,7 +123,7 @@ public class DataLoader implements CommandLineRunner {
             product.setName((String) p[0]);
             product.setDescription((String) p[1]);
             product.setStatus((ProductStatus) p[2]);
-            product.setProductType((ProductTypeName) p[3]);
+            product.setProductType((ProductType) p[3]);
             product.setCategory((Category) p[4]);
             productRepository.save(product);
         }
