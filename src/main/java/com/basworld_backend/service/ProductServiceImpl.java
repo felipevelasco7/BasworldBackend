@@ -14,6 +14,7 @@ import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.ProductTypeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,12 +29,14 @@ public class ProductServiceImpl implements ProductService {
     private final ProductMapper productMapper;
     private final DepotRepository depotRepository;
     private final ProductDepotRepository productDepotRepository;
+    private final ProductTypeRepository productTypeRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, ProductTypeRepository productTypeRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.depotRepository = depotRepository;
         this.productDepotRepository = productDepotRepository;
+        this.productTypeRepository = productTypeRepository;
     }
 
     @Override
@@ -42,7 +45,11 @@ public class ProductServiceImpl implements ProductService {
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
-        // TODO: resolve productType, category, subcategory entities (service layer sprint)
+        // TODO: resolve category, subcategory entities (service layer sprint)
+        if (productDTO.getProductType() != null) {
+            productTypeRepository.findByName(productDTO.getProductType())
+                    .ifPresent(product::setProductType);
+        }
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
@@ -157,7 +164,11 @@ public class ProductServiceImpl implements ProductService {
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : product.getStatus());
-        // TODO: resolve productType, category, subcategory entities (service layer sprint)
+        // TODO: resolve category, subcategory entities (service layer sprint)
+        if (productDTO.getProductType() != null) {
+            productTypeRepository.findByName(productDTO.getProductType())
+                    .ifPresent(product::setProductType);
+        }
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
