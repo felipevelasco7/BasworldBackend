@@ -1,6 +1,7 @@
 package com.basworld_backend.entity;
 
 import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,9 +31,9 @@ public class Product {
     @CreationTimestamp
     private LocalDateTime createdAt;
 
-    @ManyToOne
-    @JoinColumn(name = "product_type_id", nullable = false)
-    private ProductType productType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "product_type")
+    private ProductTypeName productType;
 
     @ManyToOne
     @JoinColumn(name = "category_id")

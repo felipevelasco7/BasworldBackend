@@ -7,25 +7,20 @@ import com.basworld_backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
-
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    private final ProductTypeRepository productTypeRepository;
     private final CountryRepository countryRepository;
     private final CategoryRepository categoryRepository;
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
 
     public DataLoader(
-            ProductTypeRepository productTypeRepository,
             CountryRepository countryRepository,
             CategoryRepository categoryRepository,
             DepotRepository depotRepository,
             ProductRepository productRepository
     ) {
-        this.productTypeRepository = productTypeRepository;
         this.countryRepository = countryRepository;
         this.categoryRepository = categoryRepository;
         this.depotRepository = depotRepository;
@@ -34,21 +29,10 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        seedProductTypes();
         seedCountries();
         seedCategories();
         seedDepots();
         seedProducts();
-    }
-
-    private void seedProductTypes() {
-        Arrays.stream(ProductTypeName.values()).forEach(name -> {
-            if (productTypeRepository.findByName(name).isEmpty()) {
-                ProductType pt = new ProductType();
-                pt.setName(name);
-                productTypeRepository.save(pt);
-            }
-        });
     }
 
     private void seedCountries() {
@@ -74,20 +58,16 @@ public class DataLoader implements CommandLineRunner {
     private void seedCategories() {
         if (categoryRepository.count() > 0) return;
 
-        ProductType physical = productTypeRepository.findByName(ProductTypeName.PHYSICAL).orElseThrow();
-        ProductType service  = productTypeRepository.findByName(ProductTypeName.SERVICE).orElseThrow();
-        ProductType document = productTypeRepository.findByName(ProductTypeName.DOCUMENT).orElseThrow();
+        String[] physicalCats = {"Tyres", "Rims", "Batteries"};
+        String[] serviceCats  = {"Maintenance", "Inspection"};
+        String[] documentCats = {"Insurance", "Warranty"};
 
-        String[][] physicalCats = {{"Tyres", "true"}, {"Rims", "true"}, {"Batteries", "true"}};
-        String[][] serviceCats  = {{"Maintenance", "true"}, {"Inspection", "true"}};
-        String[][] documentCats = {{"Insurance", "true"}, {"Warranty", "true"}};
-
-        for (String[] c : physicalCats) saveCategory(c[0], physical);
-        for (String[] c : serviceCats)  saveCategory(c[0], service);
-        for (String[] c : documentCats) saveCategory(c[0], document);
+        for (String name : physicalCats) saveCategory(name, ProductTypeName.PHYSICAL);
+        for (String name : serviceCats)  saveCategory(name, ProductTypeName.SERVICE);
+        for (String name : documentCats) saveCategory(name, ProductTypeName.DOCUMENT);
     }
 
-    private void saveCategory(String name, ProductType productType) {
+    private void saveCategory(String name, ProductTypeName productType) {
         Category category = new Category();
         category.setName(name);
         category.setActive(true);
@@ -126,20 +106,16 @@ public class DataLoader implements CommandLineRunner {
     private void seedProducts() {
         if (productRepository.count() > 0) return;
 
-        ProductType physical = productTypeRepository.findByName(ProductTypeName.PHYSICAL).orElseThrow();
-        ProductType service  = productTypeRepository.findByName(ProductTypeName.SERVICE).orElseThrow();
-        ProductType document = productTypeRepository.findByName(ProductTypeName.DOCUMENT).orElseThrow();
-
-        Category tyres       = categoryRepository.findByProductTypeId(physical.getId()).get(0);
-        Category maintenance = categoryRepository.findByProductTypeId(service.getId()).get(0);
-        Category insurance   = categoryRepository.findByProductTypeId(document.getId()).get(0);
+        Category tyres       = categoryRepository.findByProductType(ProductTypeName.PHYSICAL).get(0);
+        Category maintenance = categoryRepository.findByProductType(ProductTypeName.SERVICE).get(0);
+        Category insurance   = categoryRepository.findByProductType(ProductTypeName.DOCUMENT).get(0);
 
         Object[][] products = {
-                {"Winter Tyre Set 22.5\"",  "Heavy-duty winter tyres for trucks.",  ProductStatus.ACTIVE, physical, tyres},
-                {"Summer Tyre Set 22.5\"",  "Standard summer tyres for trucks.",    ProductStatus.ACTIVE, physical, tyres},
-                {"Annual Maintenance",      "Full vehicle maintenance package.",     ProductStatus.ACTIVE, service,  maintenance},
-                {"Road Inspection",         "Roadworthiness inspection service.",    ProductStatus.DRAFT,  service,  maintenance},
-                {"Fleet Insurance Policy",  "Comprehensive fleet insurance.",        ProductStatus.ACTIVE, document, insurance},
+                {"Winter Tyre Set 22.5\"",  "Heavy-duty winter tyres for trucks.",  ProductStatus.ACTIVE, ProductTypeName.PHYSICAL, tyres},
+                {"Summer Tyre Set 22.5\"",  "Standard summer tyres for trucks.",    ProductStatus.ACTIVE, ProductTypeName.PHYSICAL, tyres},
+                {"Annual Maintenance",      "Full vehicle maintenance package.",     ProductStatus.ACTIVE, ProductTypeName.SERVICE,  maintenance},
+                {"Road Inspection",         "Roadworthiness inspection service.",    ProductStatus.DRAFT,  ProductTypeName.SERVICE,  maintenance},
+                {"Fleet Insurance Policy",  "Comprehensive fleet insurance.",        ProductStatus.ACTIVE, ProductTypeName.DOCUMENT, insurance},
         };
 
         for (Object[] p : products) {
@@ -147,7 +123,7 @@ public class DataLoader implements CommandLineRunner {
             product.setName((String) p[0]);
             product.setDescription((String) p[1]);
             product.setStatus((ProductStatus) p[2]);
-            product.setProductType((ProductType) p[3]);
+            product.setProductType((ProductTypeName) p[3]);
             product.setCategory((Category) p[4]);
             productRepository.save(product);
         }
