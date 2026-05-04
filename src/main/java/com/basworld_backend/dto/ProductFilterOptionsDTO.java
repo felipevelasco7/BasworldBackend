@@ -1,5 +1,6 @@
 package com.basworld_backend.dto;
 
+import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.entity.enums.ProductTypeName;
 import lombok.AllArgsConstructor;
@@ -17,4 +18,8 @@ public class ProductFilterOptionsDTO {
 
     private List<ProductTypeName> productTypes;
     private List<ProductStatus> statuses;
+
+    private List<String> depots;
+    private List<String> availability;
+    private List<OfferingMode> offeringModes;
 }

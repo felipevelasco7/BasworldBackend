@@ -29,7 +29,7 @@ public class ProductDepot {
     @Column(name = "is_available")
     private boolean available;
 
-    private Integer stockQuantity;
+    private Long stockQuantity;
 
     @Enumerated(EnumType.STRING)
     private OfferingMode offeringMode;
