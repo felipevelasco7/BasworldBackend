@@ -14,7 +14,6 @@ public interface ProductService {
     List<ProductDTO> getAllProducts();
     List<ProductDTO> getFilteredProducts(ProductFilterDTO productFilterDTO);
     ProductFilterOptionsDTO getFilterOptions();
-    List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(ProductFilterDTO productFilterDTO);
     void deleteProduct(Long id);
     ProductDTO updateProduct(Long id, ProductDTO productDTO);
     ProductDTO getProductById(Long id);

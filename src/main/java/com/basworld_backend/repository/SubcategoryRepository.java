@@ -16,9 +16,8 @@ public interface SubcategoryRepository extends JpaRepository<Subcategory, Long> 
     Optional<Subcategory> findByNameAndCategoryId(String name, Long categoryId);
 
     List<Subcategory> findByCategoryId(Long categoryId);
-        
-    List<Subcategory> findByCategoryId(Long categoryId);
-    List<Subcategory> findByActiveTrue();
+    List<Subcategory> findByIsActiveTrue();
+
 
 
 }

@@ -4,7 +4,7 @@ Content-Type: application/json
 
 {
   "name": "Tires",
-  "productType": "PHYSICAL",
+  "productTypeName": "PHYSICAL",
   "categoryId": 1
 }
 

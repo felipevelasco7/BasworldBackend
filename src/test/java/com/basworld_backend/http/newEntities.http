@@ -1,0 +1,624 @@
+###
+### BASWORLD BACKEND - COMPLETE TEST SUITE
+###
+
+### Variables
+@host = http://localhost:8080
+@categoryId = 1
+@subcategoryId = 1
+@productId = 1
+@depotId = 1
+@countryId = 1
+
+###
+###
+### ========================
+### COUNTRIES - CRUD
+### ========================
+###
+
+### GET ALL COUNTRIES
+GET {{host}}/countries
+Content-Type: application/json
+
+###
+### GET COUNTRY BY ID
+GET {{host}}/countries/1
+Content-Type: application/json
+
+###
+### GET COUNTRY BY CODE
+GET {{host}}/countries/code/NL
+Content-Type: application/json
+
+###
+###
+### ========================
+### CATEGORIES - CRUD
+### ========================
+###
+
+### GET ALL CATEGORIES
+GET {{host}}/categories
+Content-Type: application/json
+
+###
+### GET CATEGORY BY ID
+GET {{host}}/categories/1
+Content-Type: application/json
+
+###
+### GET CATEGORIES BY PRODUCT TYPE (PHYSICAL)
+GET {{host}}/categories?productType=PHYSICAL
+Content-Type: application/json
+
+###
+### GET CATEGORIES BY PRODUCT TYPE (SERVICE)
+GET {{host}}/categories?productType=SERVICE
+Content-Type: application/json
+
+###
+### GET CATEGORIES BY PRODUCT TYPE (DOCUMENT)
+GET {{host}}/categories?productType=DOCUMENT
+Content-Type: application/json
+
+###
+### GET ACTIVE CATEGORIES
+GET {{host}}/categories/active
+Content-Type: application/json
+
+###
+### CREATE CATEGORY - PHYSICAL
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Wheels",
+  "productTypeName": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - SERVICE
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Repairs",
+  "productTypeName": "SERVICE",
+  "isActive": true
+}
+
+###
+### UPDATE CATEGORY
+PUT {{host}}/categories/1
+Content-Type: application/json
+
+{
+  "name": "Tyres Updated",
+  "productTypeName": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### ACTIVATE CATEGORY
+PATCH {{host}}/categories/1/activate
+Content-Type: application/json
+
+###
+### DEACTIVATE CATEGORY
+PATCH {{host}}/categories/2/deactivate
+Content-Type: application/json
+
+###
+### DELETE CATEGORY
+DELETE {{host}}/categories/10
+Content-Type: application/json
+
+###
+###
+### ========================
+### SUBCATEGORIES - CRUD
+### ========================
+###
+
+### GET ALL SUBCATEGORIES FOR CATEGORY
+GET {{host}}/categories/1/subcategories
+Content-Type: application/json
+
+###
+### GET ACTIVE SUBCATEGORIES FOR CATEGORY
+GET {{host}}/categories/1/subcategories/active
+Content-Type: application/json
+
+###
+### GET SUBCATEGORY BY ID
+GET {{host}}/categories/1/subcategories/1
+Content-Type: application/json
+
+###
+### CREATE SUBCATEGORY
+POST {{host}}/categories/1/subcategories
+Content-Type: application/json
+
+{
+  "name": "Truck Tyres 25\"",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+### UPDATE SUBCATEGORY
+PUT {{host}}/categories/1/subcategories/1
+Content-Type: application/json
+
+{
+  "name": "Summer Truck Tyres",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+### ACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/1/subcategories/1/activate
+Content-Type: application/json
+
+###
+### DEACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/1/subcategories/2/deactivate
+Content-Type: application/json
+
+###
+### DELETE SUBCATEGORY
+DELETE {{host}}/categories/1/subcategories/10
+Content-Type: application/json
+
+###
+###
+### ========================
+### DEPOTS - CRUD
+### ========================
+###
+
+### GET ALL DEPOTS
+GET {{host}}/depots
+Content-Type: application/json
+
+###
+### GET DEPOT BY ID
+GET {{host}}/depots/1
+Content-Type: application/json
+
+###
+### GET DEPOTS BY COUNTRY
+GET {{host}}/depots/country/1
+Content-Type: application/json
+
+###
+### GET DEPOTS BY COUNTRY CODE
+GET {{host}}/depots/country/NL
+Content-Type: application/json
+
+###
+### CREATE DEPOT
+POST {{host}}/depots
+Content-Type: application/json
+
+{
+  "name": "Test Depot",
+  "location": "Test City",
+  "countryId": 1
+}
+
+###
+### UPDATE DEPOT
+PUT {{host}}/depots/1
+Content-Type: application/json
+
+{
+  "name": "Amsterdam Updated",
+  "location": "Amsterdam",
+  "countryId": 1
+}
+
+###
+### DELETE DEPOT
+DELETE {{host}}/depots/10
+Content-Type: application/json
+
+###
+###
+### ========================
+### PRODUCTS - CRUD
+### ========================
+###
+
+### GET ALL PRODUCTS
+GET {{host}}/products
+Content-Type: application/json
+
+###
+### GET PRODUCT BY ID
+GET {{host}}/products/1
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY CATEGORY
+GET {{host}}/products/category/1
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY SUBCATEGORY
+GET {{host}}/products/subcategory/1
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY STATUS (ACTIVE)
+GET {{host}}/products/status/ACTIVE
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY STATUS (DRAFT)
+GET {{host}}/products/status/DRAFT
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY PRODUCT TYPE
+GET {{host}}/products/type/PHYSICAL
+Content-Type: application/json
+
+###
+### GET PRODUCTS BY NAME
+GET {{host}}/products/search?name=Tyre
+Content-Type: application/json
+
+###
+### CREATE PRODUCT
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "Premium Winter Tyres",
+  "description": "High quality winter tyres for trucks",
+  "status": "ACTIVE",
+  "categoryId": 1,
+  "subcategoryId": 2,
+  "productType": "PHYSICAL"
+}
+
+###
+### UPDATE PRODUCT
+PUT {{host}}/products/1
+Content-Type: application/json
+
+{
+  "name": "Winter Tyre Set 22.5\" - Updated",
+  "description": "Heavy-duty winter tyres for trucks - Updated",
+  "status": "ACTIVE",
+  "categoryId": 1,
+  "subcategoryId": 1,
+  "productType": "PHYSICAL"
+}
+
+###
+### DELETE PRODUCT
+DELETE {{host}}/products/10
+Content-Type: application/json
+
+###
+###
+### ========================
+### PRODUCTS - FILTERING
+### ========================
+###
+
+### GET FILTER OPTIONS (available filters)
+GET {{host}}/products/filter/options
+Content-Type: application/json
+
+###
+### FILTER PRODUCTS - By Type
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": ["PHYSICAL"],
+  "statuses": [],
+  "depots": [],
+  "isAvailable": null,
+  "offeringModes": []
+}
+
+###
+### FILTER PRODUCTS - By Status
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": [],
+  "statuses": ["ACTIVE"],
+  "depots": [],
+  "isAvailable": null,
+  "offeringModes": []
+}
+
+###
+### FILTER PRODUCTS - By Depot
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": [],
+  "statuses": [],
+  "depots": ["Amsterdam Central"],
+  "isAvailable": true,
+  "offeringModes": []
+}
+
+###
+### FILTER PRODUCTS - By Offering Mode
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": [],
+  "statuses": [],
+  "depots": [],
+  "isAvailable": null,
+  "offeringModes": ["MANDATORY"]
+}
+
+###
+### FILTER PRODUCTS - Complex Filter
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": ["PHYSICAL"],
+  "statuses": ["ACTIVE"],
+  "depots": ["Amsterdam Central", "Rotterdam Port"],
+  "isAvailable": true,
+  "offeringModes": ["MANDATORY", "OPT_IN"]
+}
+
+###
+###
+### ========================
+### PRODUCT AVAILABILITY - CRUD
+### ========================
+###
+
+### GET PRODUCT AVAILABILITY AT DEPOT
+GET {{host}}/products/1/availability/1
+Content-Type: application/json
+
+###
+### GET ALL AVAILABLE LOCATIONS FOR PRODUCT
+GET {{host}}/products/1/availability
+Content-Type: application/json
+
+###
+### SET PRODUCT AVAILABILITY AT DEPOT
+POST {{host}}/products/1/availability/1
+Content-Type: application/json
+
+{
+  "stock_quantity": 50,
+  "price": 15000,
+  "cost": 10000,
+  "is_available": true,
+  "offering_mode": "MANDATORY"
+}
+
+###
+### UPDATE PRODUCT AVAILABILITY
+PUT {{host}}/products/1/availability/1
+Content-Type: application/json
+
+{
+  "stock_quantity": 75,
+  "price": 16000,
+  "cost": 11000,
+  "is_available": true,
+  "offering_mode": "OPT_IN"
+}
+
+###
+### DELETE PRODUCT AVAILABILITY
+DELETE {{host}}/products/1/availability/1
+Content-Type: application/json
+
+###
+###
+### ========================
+### WORKFLOW TEST - Complete Flow
+### ========================
+###
+
+### Step 1: Create a new category
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Accessories",
+  "productTypeName": "PHYSICAL",
+  "isActive": true
+}
+
+###
+
+### Step 2: Create subcategories
+POST {{host}}/categories/7/subcategories
+Content-Type: application/json
+
+{
+  "name": "Lights",
+  "categoryId": 7,
+  "isActive": true
+}
+
+###
+
+### Step 3: Create a product
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "LED Headlights",
+  "description": "Modern LED headlights for trucks",
+  "status": "DRAFT",
+  "categoryId": 7,
+  "subcategoryId": 12,
+  "productType": "PHYSICAL"
+}
+
+###
+
+### Step 4: Add product to depots
+POST {{host}}/products/6/availability/1
+Content-Type: application/json
+
+{
+  "stock_quantity": 100,
+  "price": 5000,
+  "cost": 2500,
+  "is_available": true,
+  "offering_mode": "MANDATORY"
+}
+
+###
+
+### Step 5: Add to another depot
+POST {{host}}/products/6/availability/2
+Content-Type: application/json
+
+{
+  "stock_quantity": 50,
+  "price": 5200,
+  "cost": 2600,
+  "is_available": true,
+  "offering_mode": "OPT_IN"
+}
+
+###
+
+### Step 6: Get product availability
+GET {{host}}/products/6/availability
+Content-Type: application/json
+
+###
+
+### Step 7: Activate product
+PUT {{host}}/products/6
+Content-Type: application/json
+
+{
+  "name": "LED Headlights",
+  "description": "Modern LED headlights for trucks",
+  "status": "ACTIVE",
+  "categoryId": 7,
+  "subcategoryId": 12,
+  "productType": "PHYSICAL"
+}
+
+###
+
+### Step 8: Filter products by type and availability
+POST {{host}}/products/filter
+Content-Type: application/json
+
+{
+  "productTypes": ["PHYSICAL"],
+  "statuses": ["ACTIVE"],
+  "depots": ["Amsterdam Central"],
+  "isAvailable": true,
+  "offeringModes": ["MANDATORY"]
+}
+
+###
+
+### Step 9: Get all products in category
+GET {{host}}/products/category/7
+Content-Type: application/json
+
+###
+
+### Step 10: Update availability at depot
+PUT {{host}}/products/6/availability/1
+Content-Type: application/json
+
+{
+  "stock_quantity": 120,
+  "price": 4900,
+  "cost": 2400,
+  "is_available": true,
+  "offering_mode": "OPT_IN"
+}
+
+###
+
+### Step 11: Get updated product details
+GET {{host}}/products/6
+Content-Type: application/json
+
+###
+
+### Step 12: Delete availability at one depot
+DELETE {{host}}/products/6/availability/2
+Content-Type: application/json
+
+###
+
+### Step 13: Delete product
+DELETE {{host}}/products/6
+Content-Type: application/json
+
+###
+
+### Step 14: Verify product deleted
+GET {{host}}/products/6
+Content-Type: application/json
+
+###
+###
+### ========================
+### ERROR CASES - Testing
+### ========================
+###
+
+### Try to get non-existent product (should 404)
+GET {{host}}/products/9999
+Content-Type: application/json
+
+###
+
+### Try to create product with invalid category (should 404)
+POST {{host}}/products
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "description": "Test",
+  "status": "ACTIVE",
+  "categoryId": 9999,
+  "subcategoryId": 1,
+  "productType": "PHYSICAL"
+}
+
+###
+
+### Try to create duplicate category (should 409)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Tyres",
+  "productTypeName": "PHYSICAL",
+  "isActive": true
+}
+
+###
+
+### Try to delete non-existent product (should 404)
+DELETE {{host}}/products/9999
+Content-Type: application/json

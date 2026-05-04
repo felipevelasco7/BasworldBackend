@@ -1,7 +1,7 @@
 package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.CategoryDTO;
-import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.service.CategoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class CategoryControllerTest {
         categoryDTO = new CategoryDTO();
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
-        categoryDTO.setProductType(ProductType.PHYSICAL);
+        categoryDTO.setProductTypeName(ProductTypeName.PHYSICAL);
         categoryDTO.setIsActive(true);
     }
 
@@ -94,9 +94,9 @@ class CategoryControllerTest {
     void testGetCategoriesByProductType() {
         List<CategoryDTO> categories = new ArrayList<>();
         categories.add(categoryDTO);
-        when(categoryService.getCategoriesByProductType(ProductType.PHYSICAL)).thenReturn(categories);
+        when(categoryService.getCategoriesByProductType(ProductTypeName.PHYSICAL)).thenReturn(categories);
 
-        var response = categoryController.getCategoriesByProductType(ProductType.PHYSICAL);
+        var response = categoryController.getCategoriesByProductType(ProductTypeName.PHYSICAL);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
@@ -121,7 +121,7 @@ class CategoryControllerTest {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setId(1L);
         updateDTO.setName("Updated");
-        updateDTO.setProductType(ProductType.PHYSICAL);
+        updateDTO.setProductTypeName(ProductTypeName.PHYSICAL);
         updateDTO.setIsActive(false);
 
         when(categoryService.updateCategory(1L, updateDTO)).thenReturn(updateDTO);

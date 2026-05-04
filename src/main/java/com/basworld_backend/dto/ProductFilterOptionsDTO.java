@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
 import java.util.List;
 
 @Getter
@@ -17,8 +18,8 @@ import java.util.List;
 public class ProductFilterOptionsDTO {
     //These are for the dropdown menus.
 
-    private List<ProductType> productTypes;
-    private List<Status> statuses;
+    private List<ProductTypeName> productTypes;
+    private List<ProductStatus> statuses;
     private List<String> categoryNames;
     private List<String> subcategoryNames;
 

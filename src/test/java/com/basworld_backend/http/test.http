@@ -14,7 +14,7 @@ Content-Type: application/json
 
 {
   "name": "Electronics",
-  "productType": "PHYSICAL",
+  "productTypeName": "PHYSICAL",
   "isActive": true
 }
 
@@ -25,7 +25,7 @@ Content-Type: application/json
 
 {
   "name": "Electronics",
-  "productType": "PHYSICAL",
+  "productTypeName": "PHYSICAL",
   "isActive": true
 }
 
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 {
   "name": "Electronics",
-  "productType": "DOCUMENT",
+  "productTypeName": "DOCUMENT",
   "isActive": true
 }
 
@@ -47,7 +47,7 @@ Content-Type: application/json
 
 {
   "name": "",
-  "productType": "PHYSICAL",
+  "productTypeName": "PHYSICAL",
   "isActive": true
 }
 
@@ -83,7 +83,7 @@ Content-Type: application/json
 
 {
   "name": "Updated tires to doc",
-  "productType": "DOCUMENT",
+  "productTypeName": "DOCUMENT",
   "isActive": false
 }
 
@@ -218,7 +218,7 @@ Content-Type: application/json
 
 {
   "name": "Furniture",
-  "productType": "PHYSICAL",
+  "productTypeName": "PHYSICAL",
   "isActive": true
 }
 

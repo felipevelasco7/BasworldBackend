@@ -1,7 +1,6 @@
 package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.CategoryDTO;
-import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +24,7 @@ public class CategoryMapper {
         CategoryDTO dto = new CategoryDTO();
         dto.setId(category.getId());
         dto.setName(category.getName());
-        dto.setProductType(category.getProductType());
+        dto.setProductTypeName(category.getProductType());
         dto.setIsActive(category.getIsActive());
 
         if (category.getSubcategories() != null) {
@@ -47,7 +46,7 @@ public class CategoryMapper {
         Category category = new Category();
         category.setId(dto.getId());
         category.setName(dto.getName());
-        category.setProductType(dto.getProductType());
+        category.setProductType(dto.getProductTypeName());
         category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
         return category;

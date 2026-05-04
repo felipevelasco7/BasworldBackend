@@ -2,7 +2,7 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import org.springframework.http.HttpStatus;
@@ -24,7 +24,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public CategoryDTO createCategory(CategoryDTO categoryDTO) {
-        validateCategoryNameAndProductType(categoryDTO.getName(), categoryDTO.getProductType());
+        validateCategoryNameAndProductType(categoryDTO.getName(), categoryDTO.getProductTypeName());
 
         Category category = categoryMapper.toCategory(categoryDTO);
         Category saved = categoryRepository.save(category);
@@ -44,8 +44,8 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<CategoryDTO> getCategoriesByProductType(ProductType productType) {
-        List<Category> categories = categoryRepository.findByProductType(productType);
+    public List<CategoryDTO> getCategoriesByProductType(ProductTypeName productTypeName) {
+        List<Category> categories = categoryRepository.findByProductType(productTypeName);
         return categoryMapper.toCategoryDTOList(categories);
     }
 
@@ -59,16 +59,16 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryDTO updateCategory(Long id, CategoryDTO categoryDTO) {
         Category category = verifyById(id);
         boolean nameChanged = !category.getName().equals(categoryDTO.getName());
-        boolean productTypeChanged = !category.getProductType().equals(categoryDTO.getProductType());
+        boolean productTypeChanged = !category.getProductType().equals(categoryDTO.getProductTypeName());
 
         if (nameChanged || productTypeChanged) {
             validateCategoryNameAndProductType(
                 categoryDTO.getName(), 
-                categoryDTO.getProductType()  
+                categoryDTO.getProductTypeName()
             );
         }
         category.setName(categoryDTO.getName());
-        category.setProductType(categoryDTO.getProductType()); 
+        category.setProductType(categoryDTO.getProductTypeName());
         category.setIsActive(categoryDTO.getIsActive());
 
         Category updated = categoryRepository.save(category);
@@ -103,12 +103,12 @@ public class CategoryServiceImpl implements CategoryService {
                 ));
     }
 
-    private void validateCategoryNameAndProductType(String name, ProductType productType) {
-        categoryRepository.findByNameAndProductType(name, productType)
+    private void validateCategoryNameAndProductType(String name, ProductTypeName productTypeName) {
+        categoryRepository.findByNameAndProductType(name, productTypeName)
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
-                            "Category with name '" + name + "' already exists for product type " + productType
+                            "Category with name '" + name + "' already exists for product type " + productTypeName
                     );
                 });
     }

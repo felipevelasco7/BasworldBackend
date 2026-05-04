@@ -4,6 +4,7 @@ import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,8 +42,8 @@ public class ProductController {
             @RequestParam(required = false) String subcategoryName,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long subcategoryId,
-            @RequestParam(required = false) ProductType productType,
-            @RequestParam(required = false) Status status) {
+            @RequestParam(required = false) ProductTypeName productType,
+            @RequestParam(required = false) ProductStatus status) {
 
         ProductFilterDTO filterDTO = new ProductFilterDTO();
         filterDTO.setName(name);

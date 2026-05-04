@@ -4,9 +4,7 @@ import com.basworld_backend.dto.ProductAvailabilityDTO;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
-import com.basworld_backend.entity.Depot;
-import com.basworld_backend.entity.Product;
-import com.basworld_backend.entity.ProductDepot;
+import com.basworld_backend.entity.*;
 import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.entity.enums.ProductTypeName;
@@ -17,7 +15,6 @@ import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
-import com.basworld_backend.repository.ProductTypeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,18 +30,14 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final DepotRepository depotRepository;
-    private final ProductDepotRepository productDepotRepository;
-    private final ProductTypeRepository productTypeRepository;
 
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, ProductTypeRepository productTypeRepository, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.depotRepository = depotRepository;
-        this.productDepotRepository = productDepotRepository;
-        this.productTypeRepository = productTypeRepository;
         this.categoryRepository = categoryRepository;
         this.subcategoryRepository = subcategoryRepository;
     }
@@ -59,7 +52,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : Status.DRAFT);
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
         product.setProductType(productDTO.getProductType());
 
         product.setCategory(category);
@@ -77,19 +70,25 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductFilterOptionsDTO getFilterOptions() {
-        return new ProductFilterOptionsDTO(
-                Arrays.asList(ProductType.values()),
-                Arrays.asList(Status.values()),
-                categoryRepository.findByIsActive(true)
-                        .stream()
-                        .map(Category::getName)
-                        .collect(Collectors.toList()),
-                subcategoryRepository.findAll()
-                        .stream()
-                        .filter(Subcategory::getIsActive)
-                        .map(Subcategory::getName)
-                        .collect(Collectors.toList())
-        );
+        ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
+
+        dto.setProductTypes(List.of(ProductTypeName.values()));
+        dto.setStatuses(List.of(ProductStatus.values()));
+
+        List<Depot> depots = depotRepository.findAll();
+        List<String> depotNames = new ArrayList<>();
+
+        for (Depot depot : depots) {
+            if (depot.getName() != null && !depotNames.contains(depot.getName())) {
+                depotNames.add(depot.getName());
+            }
+        }
+
+        dto.setDepots(depotNames);
+        dto.setAvailability(List.of("true", "false"));
+        dto.setOfferingModes(List.of(OfferingMode.values()));
+
+        return dto;
     }
 
     @Override
@@ -185,20 +184,4 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
-        private static ProductAvailabilityDTO getAvailabilityDTO(ProductDepot productDepot) {
-        ProductAvailabilityDTO dto = new ProductAvailabilityDTO();
-
-        dto.setProductId(productDepot.getProduct().getId());
-        dto.setProductName(productDepot.getProduct().getName());
-        dto.setProductStatus(productDepot.getProduct().getStatus().name());
-
-        dto.setDepotId(productDepot.getDepot().getId());
-        dto.setDepotName(productDepot.getDepot().getName());
-        dto.setDepotLocation(productDepot.getDepot().getLocation());
-
-        dto.setStockQuantity(productDepot.getStockQuantity());
-        dto.setAvailable(productDepot.isAvailable());
-        dto.setOfferingMode(productDepot.getOfferingMode().name());
-        return dto;
-    }
 }
