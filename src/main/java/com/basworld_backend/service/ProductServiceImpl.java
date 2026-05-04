@@ -60,8 +60,8 @@ public class ProductServiceImpl implements ProductService {
         if (filter.getCategoryId() != null) {
             productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filter.getCategoryId()));
         }
-        if (filter.getProductTypeId() != null) {
-            productList.removeIf(p -> p.getProductType() == null || !p.getProductType().getId().equals(filter.getProductTypeId()));
+        if (filter.getProductType() != null) {
+            productList.removeIf(p -> p.getProductType() == null || !p.getProductType().getName().equals(filter.getProductType()));
         }
         if (filter.getStatus() != null) {
             productList.removeIf(p -> !filter.getStatus().equals(p.getStatus()));
