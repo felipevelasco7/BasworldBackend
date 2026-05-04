@@ -1,6 +1,7 @@
 package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -24,7 +25,7 @@ public class ProductDTO {
     private ProductStatus status;
 
     @NotNull(message = "Product type is required")
-    private Long productTypeId;
+    private ProductTypeName productType;
 
     @NotNull(message = "Category is required")
     private Long categoryId;

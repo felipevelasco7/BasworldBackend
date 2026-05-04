@@ -13,7 +13,7 @@ public class ProductMapper {
         dto.setName(product.getName());
         dto.setDescription(product.getDescription());
         dto.setStatus(product.getStatus());
-        dto.setProductTypeId(product.getProductType() != null ? product.getProductType().getId() : null);
+        dto.setProductType(product.getProductType() != null ? product.getProductType().getName() : null);
         dto.setCategoryId(product.getCategory() != null ? product.getCategory().getId() : null);
         dto.setSubcategoryId(product.getSubcategory() != null ? product.getSubcategory().getId() : null);
         return dto;
