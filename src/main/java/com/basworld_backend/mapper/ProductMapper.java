@@ -2,18 +2,10 @@ package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.entity.Product;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.repository.ProductTypeRepository;
 import org.springframework.stereotype.Component;
 
 @Component
 public class ProductMapper {
-
-    private final ProductTypeRepository productTypeRepository;
-
-    public ProductMapper(ProductTypeRepository productTypeRepository) {
-        this.productTypeRepository = productTypeRepository;
-    }
 
     public ProductDTO toProductDTO(Product product){
         if (product == null) {return null;}
@@ -23,7 +15,7 @@ public class ProductMapper {
         productDTO.setName(product.getName());
         productDTO.setDescription(product.getDescription());
         productDTO.setStatus(product.getStatus());
-        productDTO.setProductTypeId(product.getProductType().getId());
+        productDTO.setProductType(product.getProductType());
 
         if (product.getCategory() != null) {
             productDTO.setCategoryId(product.getCategory().getId());
@@ -46,10 +38,7 @@ public class ProductMapper {
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus());
 
-        // Fetch the ProductType entity by ID
-        ProductType productType = productTypeRepository.findById(productDTO.getProductTypeId())
-                .orElseThrow(() -> new RuntimeException("ProductType not found"));
-        product.setProductType(productType);
+        product.setProductType(productDTO.getProductType());
 
 
         return product;

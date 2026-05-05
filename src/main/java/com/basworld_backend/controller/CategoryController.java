@@ -1,8 +1,7 @@
 package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.CategoryDTO;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -41,7 +40,7 @@ public class CategoryController {
      * GET /categories/filter/product-type?type=PHYSICAL - Get categories by product type
      */
     @GetMapping("/filter/product-type")
-    public ResponseEntity<List<CategoryDTO>> getCategoriesByProductType(@RequestParam ProductTypeName type) {
+    public ResponseEntity<List<CategoryDTO>> getCategoriesByProductType(@RequestParam ProductType type) {
         List<CategoryDTO> categories = categoryService.getCategoriesByProductType(type);
         return ResponseEntity.ok(categories);
     }

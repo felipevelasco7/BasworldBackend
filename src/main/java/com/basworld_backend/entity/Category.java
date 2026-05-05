@@ -1,45 +1,33 @@
 package com.basworld_backend.entity;
 
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
-@Table(name = "categories", uniqueConstraints = {@UniqueConstraint(columnNames = {"name","product_type"})})
+@Table(name = "categories")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class Category {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "product_type", nullable = false)
-    private ProductTypeName productType;
-
-    @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(name = "is_active", nullable = false)
+    @Column(name = "is_active")
     private Boolean active;
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<Subcategory> subcategories = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(name = "product_type")
+    private ProductType productType;
 
-    public void addSubcategory(Subcategory subcategory) {
-        subcategories.add(subcategory);
-        subcategory.setCategory(this);
-    }
-
-    public void removeSubcategory(Subcategory subcategory) {
-        subcategories.remove(subcategory);
-        subcategory.setCategory(null);
-    }
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+    private List<Subcategory> subcategories;
 }

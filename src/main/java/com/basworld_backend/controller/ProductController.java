@@ -3,8 +3,9 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
-import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +19,12 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final FilterOptionsService filterOptionsService;
 
     @Autowired
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, FilterOptionsService filterOptionsService) {
         this.productService = productService;
+        this.filterOptionsService = filterOptionsService;
     }
 
     @PostMapping("/create")
@@ -49,12 +52,7 @@ public class ProductController {
         ProductFilterDTO filterDTO = new ProductFilterDTO();
         filterDTO.setName(name);
         filterDTO.setCategoryId(categoryId);
-        filterDTO.setSubcategoryId(subcategoryId);
-        filterDTO.setCategoryName(categoryName);
-        filterDTO.setSubcategoryName(subcategoryName);
-        if (productType != null) {
-            filterDTO.setProductTypeId(productType.getId());
-        }
+        filterDTO.setProductType(productType);
         filterDTO.setStatus(status);
 
         return ResponseEntity.ok(productService.getFilteredProducts(filterDTO));
@@ -62,18 +60,18 @@ public class ProductController {
 
     @GetMapping("/filter")
     public ResponseEntity<List<ProductDTO>> getProductsFiltered(
-            @RequestParam(required = false) Long productTypeId,
+            @RequestParam(required = false) ProductType productType,
             @RequestParam(required = false) ProductStatus status
     ) {
         ProductFilterDTO filter = new ProductFilterDTO();
-        filter.setProductTypeId(productTypeId);
+        filter.setProductType(productType);
         filter.setStatus(status);
         return ResponseEntity.ok(productService.getFilteredProducts(filter));
     }
 
     @GetMapping("/filteroptions")
     public ResponseEntity<ProductFilterOptionsDTO> getProductFilterOptions() {
-        return ResponseEntity.ok(productService.getFilterOptions());
+        return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
     @DeleteMapping("/{id}")

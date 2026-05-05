@@ -2,8 +2,7 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import org.springframework.http.HttpStatus;
@@ -45,7 +44,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<CategoryDTO> getCategoriesByProductType(ProductTypeName productType) {
+    public List<CategoryDTO> getCategoriesByProductType(ProductType productType) {
         List<Category> categories = categoryRepository.findByProductType(productType);
         return categoryMapper.toCategoryDTOList(categories);
     }
@@ -104,7 +103,7 @@ public class CategoryServiceImpl implements CategoryService {
                 ));
     }
 
-    private void validateCategoryNameAndProductType(String name, ProductTypeName productType) {
+    private void validateCategoryNameAndProductType(String name, ProductType productType) {
         categoryRepository.findByNameAndProductType(name, productType)
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(
