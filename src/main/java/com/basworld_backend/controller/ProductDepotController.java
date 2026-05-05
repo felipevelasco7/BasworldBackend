@@ -4,10 +4,8 @@ import com.basworld_backend.dto.*;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductDepotService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -49,7 +47,7 @@ public class ProductDepotController {
     }
 
     @DeleteMapping("/{productId}/{depotId}")
-    public ResponseEntity<String> deleteProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotCreationDTO dto) {
+    public ResponseEntity<String> deleteProductDepot(@PathVariable Long productId, @PathVariable Long depotId) {
         productDepotService.deleteProductDepot(productId, depotId);
         return ResponseEntity.ok("Product no longer in Depot");
     }
