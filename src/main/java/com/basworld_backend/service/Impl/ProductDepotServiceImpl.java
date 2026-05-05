@@ -1,0 +1,174 @@
+package com.basworld_backend.service.Impl;
+
+import com.basworld_backend.dto.*;
+import com.basworld_backend.entity.Product;
+import com.basworld_backend.entity.Depot;
+import com.basworld_backend.entity.ProductDepot;
+import com.basworld_backend.entity.ProductDepotId;
+import com.basworld_backend.repository.DepotRepository;
+import com.basworld_backend.repository.ProductDepotRepository;
+import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.service.ProductDepotService;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProductDepotServiceImpl implements ProductDepotService {
+
+    private final ProductDepotRepository productDepotRepository;
+    private final DepotRepository depotRepository;
+    private final ProductRepository productRepository;
+
+    public ProductDepotServiceImpl( ProductDepotRepository productDepotRepository,  DepotRepository depotRepository, ProductRepository productRepository) {
+        this.productDepotRepository = productDepotRepository;
+        this.depotRepository = depotRepository;
+        this.productRepository = productRepository;
+    }
+
+    @Override
+    public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(ProductFilterDTO filter) {
+        List<ProductDepot> productDepots = productDepotRepository.findAll();
+
+        if (filter.getName() != null) {
+            productDepots.removeIf(productDepot -> productDepot.getProduct() == null || productDepot.getProduct().getName() == null ||
+                    !productDepot.getProduct().getName()
+                            .toLowerCase()
+                            .contains(filter.getName().toLowerCase())
+            );
+        }
+
+        if (filter.getDepotName() != null) {
+            productDepots.removeIf(productDepot ->
+                    productDepot.getDepot() == null ||
+                            productDepot.getDepot().getName() == null ||
+                            !productDepot.getDepot().getName().equals(filter.getDepotName())
+            );
+        }
+
+        if (filter.getAvailable() != null) {
+            productDepots.removeIf(productDepot ->
+                    productDepot.getAvailable() != filter.getAvailable()
+            );
+        }
+
+        if (filter.getOfferingMode() != null) {
+            productDepots.removeIf(productDepot ->
+                    productDepot.getOfferingMode() == null ||
+                            !productDepot.getOfferingMode().equals(filter.getOfferingMode())
+            );
+        }
+
+        List<ProductAvailabilityDTO> result = new ArrayList<>();
+
+        for (ProductDepot productDepot : productDepots) {
+            ProductAvailabilityDTO dto = getAvailabilityDTO(productDepot);
+
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    @Override
+    public ProductAvailabilityDTO createProductDepot(ProductDepotCreationDTO dto) {
+        Product product = productRepository.findById(dto.getProductId())
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        Depot depot = depotRepository.findById(dto.getDepotId())
+                .orElseThrow(() -> new RuntimeException("Depot not found"));
+
+        ProductDepot productDepot = makeProductDepot(dto, product, depot);
+
+        ProductDepot savedProductDepot = productDepotRepository.save(productDepot);
+
+        return getAvailabilityDTO(savedProductDepot);
+    }
+
+    @Override
+    public List<ProductAvailabilityDTO> getAllAvailabilityProducts() {
+        List<ProductAvailabilityDTO> result = new ArrayList<>();
+        List<ProductDepot> productDepots = productDepotRepository.findAll();
+        for (ProductDepot productDepot : productDepots) {
+            ProductAvailabilityDTO dto = getAvailabilityDTO(productDepot);
+            result.add(dto);
+        }
+        return result;
+    }
+
+    @Transactional
+    @Override
+    public ProductAvailabilityDTO updateProductDepotDetails(ProductDepotUpdateDTO dto, Long productId, Long depotId) {
+        Optional<ProductDepot> productDepotRelationToBeEdited = productDepotRepository
+                .findById_ProductIdAndId_DepotId(productId, depotId);
+
+        if (productDepotRelationToBeEdited.isEmpty()) {
+            throw new RuntimeException("Product depot relation not found");
+        }
+
+        ProductDepot productDepotFoundEntity = productDepotRelationToBeEdited.get();
+
+        productDepotFoundEntity.setAvailable(dto.getAvailable());
+        productDepotFoundEntity.setStockQuantity(dto.getStockQuantity());
+        productDepotFoundEntity.setOfferingMode(dto.getOfferingMode());
+        productDepotFoundEntity.setCost(dto.getCost());
+        productDepotFoundEntity.setPrice(dto.getPrice());
+
+        ProductDepot savedProductDepot = productDepotRepository.save(productDepotFoundEntity);
+
+        return getAvailabilityDTO(savedProductDepot);
+    }
+
+    @Transactional
+    @Override
+    public void deleteProductDepot(Long productId, Long depotId) {
+        Optional<ProductDepot> productDepotRelationToBeDeleted = productDepotRepository
+                .findById_ProductIdAndId_DepotId(productId, depotId);
+
+        if (productDepotRelationToBeDeleted.isEmpty()) {
+            throw new RuntimeException("Product depot relation not found");
+        }
+
+        ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
+
+        productDepotRepository.delete(productRelationToBeDeleted);
+    }
+
+    private static ProductDepot makeProductDepot(ProductDepotCreationDTO dto, Product product, Depot depot) {
+        ProductDepotId id = new ProductDepotId();
+        id.setProductId(product.getId());
+        id.setDepotId(depot.getId());
+        ProductDepot productDepot = new ProductDepot();
+        productDepot.setId(id);
+        productDepot.setProduct(product);
+        productDepot.setDepot(depot);
+        productDepot.setAvailable(dto.getAvailable());
+        productDepot.setStockQuantity(dto.getStockQuantity());
+        productDepot.setOfferingMode(dto.getOfferingMode());
+        productDepot.setCost(dto.getCost());
+        productDepot.setPrice(dto.getPrice());
+        return productDepot;
+    }
+
+    private static ProductAvailabilityDTO getAvailabilityDTO(ProductDepot productDepot) {
+        ProductAvailabilityDTO dto = new ProductAvailabilityDTO();
+
+        dto.setProductId(productDepot.getProduct().getId());
+        dto.setProductName(productDepot.getProduct().getName());
+        dto.setProductStatus(productDepot.getProduct().getStatus().name());
+
+        dto.setDepotId(productDepot.getDepot().getId());
+        dto.setDepotName(productDepot.getDepot().getName());
+        dto.setDepotLocation(productDepot.getDepot().getLocation());
+
+        dto.setStockQuantity(productDepot.getStockQuantity());
+        dto.setAvailable(productDepot.getAvailable());
+        dto.setOfferingMode(productDepot.getOfferingMode().name());
+        dto.setPrice(productDepot.getPrice());
+        dto.setCost(productDepot.getCost());
+        return dto;
+    }
+}

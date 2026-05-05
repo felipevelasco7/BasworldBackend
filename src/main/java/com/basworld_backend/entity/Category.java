@@ -1,5 +1,6 @@
 package com.basworld_backend.entity;
 
+import com.basworld_backend.entity.enums.ProductType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,9 +20,9 @@ public class Category {
     private String name;
 
     @Column(name = "is_active")
-    private boolean active;
+    private Boolean active;
 
-    @ManyToOne
-    @JoinColumn(name = "product_type_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "product_type")
     private ProductType productType;
 }

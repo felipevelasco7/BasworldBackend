@@ -1,0 +1,28 @@
+package com.basworld_backend.dto;
+
+import lombok.*;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class ProductAvailabilityDTO {
+    //Going outwards, NO NEED FOR VALIDATION
+
+    public Long productId ;
+    public String productName;
+    public String productStatus;
+
+    public Long depotId;
+    public String depotName;
+    public String depotLocation;
+
+    public Long stockQuantity;
+    public Boolean available;
+    public String offeringMode;
+    public BigDecimal cost;
+    public BigDecimal price;
+
+}
