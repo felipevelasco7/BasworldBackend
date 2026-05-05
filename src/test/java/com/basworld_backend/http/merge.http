@@ -308,7 +308,7 @@ Content-Type: application/json
   "status": "AVAILABLE"
 }
 
-### FAILING
+###
 ### GET ALL PRODUCTS
 GET {{host}}/products
 
