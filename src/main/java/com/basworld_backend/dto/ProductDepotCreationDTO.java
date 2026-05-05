@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -21,9 +23,9 @@ public class ProductDepotCreationDTO {
     @NotNull
     private Long stockQuantity;
     @NotNull
-    private Long cost;
+    private BigDecimal cost;
     @NotNull
-    private Long price;
+    private BigDecimal price;
     @NotNull
     private Boolean available;
     @NotNull

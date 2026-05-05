@@ -2,6 +2,8 @@ package com.basworld_backend.dto;
 
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -20,7 +22,7 @@ public class ProductAvailabilityDTO {
     public Long stockQuantity;
     public Boolean available;
     public String offeringMode;
-    public Long cost;
-    public Long price;
+    public BigDecimal cost;
+    public BigDecimal price;
 
 }

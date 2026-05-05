@@ -46,13 +46,14 @@ public class ProductDepotController {
         return productDepotService.getFilteredAvailabilityProducts(filter);
     }
 
-    @PutMapping
+    @PutMapping("/{productId}/{depotId}")
     public ProductAvailabilityDTO updateProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotCreationDTO dto) {
         throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
     }
 
-    @DeleteMapping
-    public void deleteProductDepot(@Valid @RequestBody ProductDepotCreationDTO dto) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+    @DeleteMapping("/{productId}/{depotId}")
+    public ResponseEntity<String> deleteProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotCreationDTO dto) {
+        productDepotService.deleteProductDepot(productId, depotId);
+        return ResponseEntity.ok("Product no longer in Depot");
     }
 }

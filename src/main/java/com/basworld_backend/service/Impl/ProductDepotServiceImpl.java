@@ -1,9 +1,6 @@
 package com.basworld_backend.service.Impl;
 
-import com.basworld_backend.dto.ProductAvailabilityDTO;
-import com.basworld_backend.dto.ProductDepotCreationDTO;
-import com.basworld_backend.dto.ProductFilterDTO;
-import com.basworld_backend.dto.ProductFilterOptionsDTO;
+import com.basworld_backend.dto.*;
 import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.Depot;
 import com.basworld_backend.entity.ProductDepot;
@@ -12,10 +9,12 @@ import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.ProductDepotService;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductDepotServiceImpl implements ProductDepotService {
@@ -100,14 +99,42 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         return result;
     }
 
+    @Transactional
     @Override
-    public ProductAvailabilityDTO updateProductDepot(Long productId, Long depotId) {
-        return null;
+    public ProductAvailabilityDTO updateProductDepotDetails(ProductDepotUpdateDTO dto, Long productId, Long depotId) {
+        Optional<ProductDepot> productDepotRelationToBeEdited = productDepotRepository
+                .findById_ProductIdAndId_DepotId(productId, depotId);
+
+        if (productDepotRelationToBeEdited.isEmpty()) {
+            throw new RuntimeException("Product depot relation not found");
+        }
+
+        ProductDepot productDepotFoundEntity = productDepotRelationToBeEdited.get();
+
+        productDepotFoundEntity.setAvailable(dto.getAvailable());
+        productDepotFoundEntity.setStockQuantity(dto.getStockQuantity());
+        productDepotFoundEntity.setOfferingMode(dto.getOfferingMode());
+        productDepotFoundEntity.setCost(dto.getCost());
+        productDepotFoundEntity.setPrice(dto.getPrice());
+
+        ProductDepot savedProductDepot = productDepotRepository.save(productDepotFoundEntity);
+
+        return getAvailabilityDTO(savedProductDepot);
     }
 
+    @Transactional
     @Override
-    public ProductAvailabilityDTO deleteProductDepot(Long productId, Long depotId) {
-        return null;
+    public void deleteProductDepot(Long productId, Long depotId) {
+        Optional<ProductDepot> productDepotRelationToBeDeleted = productDepotRepository
+                .findById_ProductIdAndId_DepotId(productId, depotId);
+
+        if (productDepotRelationToBeDeleted.isEmpty()) {
+            throw new RuntimeException("Product depot relation not found");
+        }
+
+        ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
+
+        productDepotRepository.delete(productRelationToBeDeleted);
     }
 
     private static ProductDepot makeProductDepot(ProductDepotCreationDTO dto, Product product, Depot depot) {
