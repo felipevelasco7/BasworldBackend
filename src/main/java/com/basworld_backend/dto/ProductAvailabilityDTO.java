@@ -20,5 +20,7 @@ public class ProductAvailabilityDTO {
     public Long stockQuantity;
     public Boolean available;
     public String offeringMode;
+    public Long cost;
+    public Long price;
 
 }

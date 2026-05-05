@@ -7,8 +7,10 @@ import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductDepotService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -40,9 +42,17 @@ public class ProductDepotController {
     }
 
     @PostMapping("/filter")
-    public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(
-            @RequestBody ProductFilterDTO filter
-    ) {
+    public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(@RequestBody ProductFilterDTO filter) {
         return productDepotService.getFilteredAvailabilityProducts(filter);
+    }
+
+    @PutMapping
+    public ProductAvailabilityDTO updateProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotCreationDTO dto) {
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+    }
+
+    @DeleteMapping
+    public void deleteProductDepot(@Valid @RequestBody ProductDepotCreationDTO dto) {
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
     }
 }

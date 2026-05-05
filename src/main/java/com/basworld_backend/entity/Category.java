@@ -20,7 +20,7 @@ public class Category {
     private String name;
 
     @Column(name = "is_active")
-    private boolean active;
+    private Boolean active;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "product_type")

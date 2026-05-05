@@ -27,7 +27,7 @@ public class ProductDepot {
     private Depot depot;
 
     @Column(name = "is_available")
-    private boolean available;
+    private Boolean available;
 
     @Column (name = "stock_quantity")
     private Long stockQuantity;

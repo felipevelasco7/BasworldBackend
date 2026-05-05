@@ -1,18 +1,10 @@
 package com.basworld_backend.service.Impl;
 
-import com.basworld_backend.dto.ProductAvailabilityDTO;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
-import com.basworld_backend.dto.ProductFilterOptionsDTO;
-import com.basworld_backend.entity.Depot;
 import com.basworld_backend.entity.Product;
-import com.basworld_backend.entity.ProductDepot;
-import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
-import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.mapper.ProductMapper;
-import com.basworld_backend.repository.DepotRepository;
-import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.ProductService;
 import org.springframework.http.HttpStatus;
@@ -27,12 +19,10 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
-    private final DepotRepository depotRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
-        this.depotRepository = depotRepository;
     }
 
     @Override

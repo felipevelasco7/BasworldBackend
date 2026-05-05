@@ -52,7 +52,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
 
         if (filter.getAvailable() != null) {
             productDepots.removeIf(productDepot ->
-                    productDepot.isAvailable() != filter.getAvailable()
+                    productDepot.getAvailable() != filter.getAvailable()
             );
         }
 
@@ -100,6 +100,16 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         return result;
     }
 
+    @Override
+    public ProductAvailabilityDTO updateProductDepot(Long productId, Long depotId) {
+        return null;
+    }
+
+    @Override
+    public ProductAvailabilityDTO deleteProductDepot(Long productId, Long depotId) {
+        return null;
+    }
+
     private static ProductDepot makeProductDepot(ProductDepotCreationDTO dto, Product product, Depot depot) {
         ProductDepotId id = new ProductDepotId();
         id.setProductId(product.getId());
@@ -128,7 +138,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         dto.setDepotLocation(productDepot.getDepot().getLocation());
 
         dto.setStockQuantity(productDepot.getStockQuantity());
-        dto.setAvailable(productDepot.isAvailable());
+        dto.setAvailable(productDepot.getAvailable());
         dto.setOfferingMode(productDepot.getOfferingMode().name());
         return dto;
     }
