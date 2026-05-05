@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "countries")
@@ -23,4 +25,7 @@ public class Country {
 
     @Column
     private String currency;
+
+    @OneToMany(mappedBy = "country", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Depot> depots = new ArrayList<>();
 }

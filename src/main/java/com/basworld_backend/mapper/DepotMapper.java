@@ -12,6 +12,9 @@ public class DepotMapper {
         depotDTO.setId(depot.getId());
         depotDTO.setName(depot.getName());
         depotDTO.setLocation(depot.getLocation());
+        depotDTO.setDescription(depot.getDescription());
+        depotDTO.setCreatedAt(depot.getCreatedAt());
+        depotDTO.setUpdatedAt(depot.getUpdatedAt());
         depotDTO.setCountryId(depot.getCountry() != null ? depot.getCountry().getId() : null);
         return depotDTO;
     }
@@ -21,6 +24,7 @@ public class DepotMapper {
         depot.setId(depotDTO.getId());
         depot.setName(depotDTO.getName());
         depot.setLocation(depotDTO.getLocation());
+        depot.setDescription(depotDTO.getDescription());
         return depot;
     }
 }

@@ -55,6 +55,7 @@ public class DepotServiceImpl implements DepotService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
         existing.setName(depotDTO.getName());
         existing.setLocation(depotDTO.getLocation());
+        existing.setDescription(depotDTO.getDescription());
         if (depotDTO.getCountryId() != null) {
             existing.setCountry(resolveCountry(depotDTO.getCountryId()));
         }
@@ -64,10 +65,9 @@ public class DepotServiceImpl implements DepotService {
 
     @Override
     public void deleteDepot(Long id) {
-        if (!depotRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found");
-        }
-        depotRepository.deleteById(id);
+        Depot depot = depotRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
+        depotRepository.delete(depot);
     }
 
     private Country resolveCountry(Long countryId) {
