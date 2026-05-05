@@ -25,6 +25,6 @@ public class Subcategory {
     private String name;
 
     @Column(nullable = false, name = "is_active")
-    private Boolean isActive;
+    private Boolean active;
 
 }

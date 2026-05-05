@@ -18,4 +18,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     List<Category> findByProductType(ProductType productType);
 
     List<Category> findByIsActive(Boolean isActive);
+
+    //new methods
+    List<Category> findByProductTypeId(Long productTypeId);
+    List<Category> findByActiveTrue();
 }

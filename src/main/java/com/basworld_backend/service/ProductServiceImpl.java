@@ -3,6 +3,9 @@ package com.basworld_backend.service;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
+import com.basworld_backend.entity.Product;
+import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.entity.*;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.CategoryRepository;
@@ -14,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,13 +54,32 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
-    //TODO: Unit test this
     @Override
     public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
         return productRepository.findAll(ProductSpecification.filter(filterDTO))
                 .stream()
                 .map(productMapper::toProductDTO)
                 .collect(Collectors.toList());
+    }
+    @Override
+    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filter) {
+        List<Product> productList = productRepository.findAll();
+
+        if (filter.getCategoryId() != null) {
+            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filter.getCategoryId()));
+        }
+        if (filter.getProductTypeId() != null) {
+            productList.removeIf(p -> p.getProductType() == null || !p.getProductType().getId().equals(filter.getProductTypeId()));
+        }
+        if (filter.getStatus() != null) {
+            productList.removeIf(p -> !filter.getStatus().equals(p.getStatus()));
+        }
+
+        List<ProductDTO> result = new ArrayList<>();
+        for (Product product : productList) {
+            result.add(productMapper.toProductDTO(product));
+        }
+        return result;
     }
 
     @Override
@@ -77,6 +98,13 @@ public class ProductServiceImpl implements ProductService {
                         .collect(Collectors.toList())
         );
     }
+     @Override
+    public ProductFilterOptionsDTO getFilterOptions() {
+        ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
+        dto.setProductTypes(List.of(ProductTypeName.values()));
+        dto.setStatuses(List.of(ProductStatus.values()));
+        return dto;
+    }
 
     @Override
     public List<ProductDTO> getAllProducts() {
@@ -84,6 +112,15 @@ public class ProductServiceImpl implements ProductService {
                 .stream()
                 .map(productMapper::toProductDTO)
                 .collect(Collectors.toList());
+    }
+
+        @Override
+    public List<ProductDTO> getAllProducts() {
+        List<ProductDTO> products = new ArrayList<>();
+        for (Product product : productRepository.findAll()) {
+            products.add(productMapper.toProductDTO(product));
+        }
+        return products;
     }
 
     @Override

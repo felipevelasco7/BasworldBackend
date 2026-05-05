@@ -2,12 +2,8 @@ package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.entity.Product;
-import lombok.Getter;
-import lombok.Setter;
 import org.springframework.stereotype.Component;
 
-@Setter
-@Getter
 @Component
 public class ProductMapper {
 
@@ -45,5 +41,4 @@ public class ProductMapper {
 
         return product;
     }
-
 }

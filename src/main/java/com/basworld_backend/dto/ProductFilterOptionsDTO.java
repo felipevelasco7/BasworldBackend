@@ -1,7 +1,7 @@
 package com.basworld_backend.dto;
 
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.Status;
+import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,9 +15,8 @@ import java.util.List;
 @AllArgsConstructor
 public class ProductFilterOptionsDTO {
 
-    private List<ProductType> productTypes;
-    private List<Status> statuses;
+    private List<ProductTypeName> productTypes;
+    private List<ProductStatus> statuses;
     private List<String> categoryNames;
     private List<String> subcategoryNames;
-
 }
