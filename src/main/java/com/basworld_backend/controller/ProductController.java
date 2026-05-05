@@ -5,6 +5,7 @@ import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +19,12 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final FilterOptionsService filterOptionsService;
 
     @Autowired
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, FilterOptionsService filterOptionsService) {
         this.productService = productService;
+        this.filterOptionsService = filterOptionsService;
     }
 
     @PostMapping("/create")
@@ -47,7 +50,7 @@ public class ProductController {
 
     @GetMapping("/filteroptions")
     public ResponseEntity<ProductFilterOptionsDTO> getProductFilterOptions() {
-        return ResponseEntity.ok(productService.getFilterOptions());
+        return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
     @DeleteMapping("/{id}")

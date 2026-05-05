@@ -67,29 +67,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductFilterOptionsDTO getFilterOptions() {
-        ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
-
-        dto.setProductTypes(List.of(ProductType.values()));
-        dto.setStatuses(List.of(ProductStatus.values()));
-
-        List<Depot> depots = depotRepository.findAll();
-        List<String> depotNames = new ArrayList<>();
-
-        for (Depot depot : depots) {
-            if (depot.getName() != null && !depotNames.contains(depot.getName())) {
-                depotNames.add(depot.getName());
-            }
-        }
-
-        dto.setDepots(depotNames);
-        dto.setAvailability(List.of("true", "false"));
-        dto.setOfferingModes(List.of(OfferingMode.values()));
-
-        return dto;
-    }
-
-    @Override
     public List<ProductDTO> getAllProducts() {
         List<ProductDTO> products = new ArrayList<>();
         for (Product product : productRepository.findAll()) {

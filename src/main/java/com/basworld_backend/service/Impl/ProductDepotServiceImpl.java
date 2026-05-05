@@ -3,6 +3,7 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.ProductAvailabilityDTO;
 import com.basworld_backend.dto.ProductDepotCreationDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
+import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.Depot;
 import com.basworld_backend.entity.ProductDepot;
@@ -86,6 +87,17 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         ProductDepot savedProductDepot = productDepotRepository.save(productDepot);
 
         return getAvailabilityDTO(savedProductDepot);
+    }
+
+    @Override
+    public List<ProductAvailabilityDTO> getAllAvailabilityProducts() {
+        List<ProductAvailabilityDTO> result = new ArrayList<>();
+        List<ProductDepot> productDepots = productDepotRepository.findAll();
+        for (ProductDepot productDepot : productDepots) {
+            ProductAvailabilityDTO dto = getAvailabilityDTO(productDepot);
+            result.add(dto);
+        }
+        return result;
     }
 
     private static ProductDepot makeProductDepot(ProductDepotCreationDTO dto, Product product, Depot depot) {

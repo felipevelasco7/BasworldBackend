@@ -3,10 +3,11 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.ProductAvailabilityDTO;
 import com.basworld_backend.dto.ProductDepotCreationDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
+import com.basworld_backend.dto.ProductFilterOptionsDTO;
+import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductDepotService;
-import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,9 +17,21 @@ import java.util.List;
 public class ProductDepotController {
 
     private final ProductDepotService productDepotService;
+    private final FilterOptionsService filterOptionsService;
 
-    public ProductDepotController(ProductDepotService productDepotService) {
+    public ProductDepotController(ProductDepotService productDepotService, FilterOptionsService filterOptionsService) {
         this.productDepotService = productDepotService;
+        this.filterOptionsService = filterOptionsService;
+    }
+
+    @GetMapping
+    public List<ProductAvailabilityDTO> getAllProductAvailability() {
+        return productDepotService.getAllAvailabilityProducts();
+    }
+
+    @GetMapping("/filteroptions")
+    public ResponseEntity<ProductFilterOptionsDTO> getProductFilterOptions() {
+        return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
     @PostMapping
