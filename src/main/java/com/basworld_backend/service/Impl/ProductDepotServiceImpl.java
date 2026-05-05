@@ -140,6 +140,8 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         dto.setStockQuantity(productDepot.getStockQuantity());
         dto.setAvailable(productDepot.getAvailable());
         dto.setOfferingMode(productDepot.getOfferingMode().name());
+        dto.setPrice(productDepot.getPrice());
+        dto.setCost(productDepot.getCost());
         return dto;
     }
 }
