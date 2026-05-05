@@ -16,6 +16,7 @@ public class DataLoader implements CommandLineRunner {
 
     private final CountryRepository countryRepository;
     private final CategoryRepository categoryRepository;
+    private final SubcategoryRepository subcategoryRepository;
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
     private final ProductDepotRepository productDepotRepository;
@@ -23,12 +24,14 @@ public class DataLoader implements CommandLineRunner {
     public DataLoader(
             CountryRepository countryRepository,
             CategoryRepository categoryRepository,
+            SubcategoryRepository subcategoryRepository,
             DepotRepository depotRepository,
             ProductRepository productRepository,
             ProductDepotRepository productDepotRepository
     ) {
         this.countryRepository = countryRepository;
         this.categoryRepository = categoryRepository;
+        this.subcategoryRepository = subcategoryRepository;
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
         this.productDepotRepository = productDepotRepository;
@@ -38,6 +41,7 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) {
         seedCountries();
         seedCategories();
+        seedSubcategories();
         seedDepots();
         seedProducts();
         seedProductDepots();
@@ -83,6 +87,49 @@ public class DataLoader implements CommandLineRunner {
         categoryRepository.save(category);
     }
 
+    private void seedSubcategories() {
+        if (subcategoryRepository.count() > 0) return;
+
+        // name, category name, active
+        Object[][] entries = {
+            // Tyres
+            {"Truck Tyres",        "Tyres",       true},
+            {"Bus Tyres",          "Tyres",       true},
+            {"Off-Road Tyres",     "Tyres",       false},
+            // Rims
+            {"Steel Rims",         "Rims",        true},
+            {"Alloy Rims",         "Rims",        true},
+            // Batteries
+            {"Lead-Acid",          "Batteries",   true},
+            {"Lithium-Ion",        "Batteries",   true},
+            // Maintenance
+            {"Oil & Fluids",       "Maintenance", true},
+            {"Brake Service",      "Maintenance", true},
+            // Inspection
+            {"Annual Check",       "Inspection",  true},
+            {"Pre-Trip Check",     "Inspection",  true},
+            // Insurance
+            {"Third-Party",        "Insurance",   true},
+            {"Comprehensive",      "Insurance",   true},
+            // Warranty
+            {"Powertrain",         "Warranty",    true},
+            {"Extended Coverage",  "Warranty",    false},
+        };
+
+        for (Object[] e : entries) {
+            Category category = categoryRepository.findAll().stream()
+                    .filter(c -> c.getName().equals(e[1]))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Category not found: " + e[1]));
+
+            Subcategory sub = new Subcategory();
+            sub.setName((String) e[0]);
+            sub.setCategory(category);
+            sub.setActive((Boolean) e[2]);
+            subcategoryRepository.save(sub);
+        }
+    }
+
     private void seedDepots() {
         if (depotRepository.count() > 0) return;
 
@@ -114,25 +161,37 @@ public class DataLoader implements CommandLineRunner {
     private void seedProducts() {
         if (productRepository.count() > 0) return;
 
-        Category tyres       = categoryRepository.findByProductType(ProductType.PHYSICAL).get(0);
-        Category maintenance = categoryRepository.findByProductType(ProductType.SERVICE).get(0);
-        Category insurance   = categoryRepository.findByProductType(ProductType.DOCUMENT).get(0);
-
+        // name, description, status, productType, category name, subcategory name
         Object[][] products = {
-                {"Winter Tyre Set 22.5\"",  "Heavy-duty winter tyres for trucks.",  ProductStatus.ACTIVE, ProductType.PHYSICAL, tyres},
-                {"Summer Tyre Set 22.5\"",  "Standard summer tyres for trucks.",    ProductStatus.ACTIVE, ProductType.PHYSICAL, tyres},
-                {"Annual Maintenance",      "Full vehicle maintenance package.",     ProductStatus.ACTIVE, ProductType.SERVICE,  maintenance},
-                {"Road Inspection",         "Roadworthiness inspection service.",    ProductStatus.DRAFT,  ProductType.SERVICE,  maintenance},
-                {"Fleet Insurance Policy",  "Comprehensive fleet insurance.",        ProductStatus.ACTIVE, ProductType.DOCUMENT, insurance},
+                {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Alloy Rim Set 22.5\"",   "Lightweight alloy rims for trailers.",  ProductStatus.ACTIVE, ProductType.PHYSICAL, "Rims",        "Alloy Rims"},
+                {"Annual Maintenance",     "Full vehicle maintenance package.",      ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Oil & Fluids"},
+                {"Brake Service",         "Full brake inspection and replacement.", ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Brake Service"},
+                {"Road Inspection",       "Roadworthiness inspection service.",     ProductStatus.DRAFT,  ProductType.SERVICE,  "Inspection",  "Annual Check"},
+                {"Fleet Insurance Policy","Comprehensive fleet insurance.",          ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Comprehensive"},
+                {"Third-Party Policy",    "Basic third-party liability insurance.", ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Third-Party"},
         };
 
         for (Object[] p : products) {
+            String categoryName    = (String) p[4];
+            String subcategoryName = (String) p[5];
+
+            Category category = categoryRepository.findAll().stream()
+                    .filter(c -> c.getName().equals(categoryName))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Category not found: " + categoryName));
+
+            Subcategory subcategory = subcategoryRepository.findByNameAndCategoryId(subcategoryName, category.getId())
+                    .orElseThrow(() -> new RuntimeException("Subcategory not found: " + subcategoryName));
+
             Product product = new Product();
             product.setName((String) p[0]);
             product.setDescription((String) p[1]);
             product.setStatus((ProductStatus) p[2]);
             product.setProductType((ProductType) p[3]);
-            product.setCategory((Category) p[4]);
+            product.setCategory(category);
+            product.setSubcategory(subcategory);
             productRepository.save(product);
         }
     }
@@ -145,19 +204,32 @@ public class DataLoader implements CommandLineRunner {
 
         // product index, depot index, available, stock, offeringMode, cost, price
         Object[][] entries = {
-            {0, 0, true,  120L, OfferingMode.MANDATORY, 80.00,  120.00},
-            {0, 2, true,   45L, OfferingMode.OPT_IN,    80.00,  115.00},
-            {0, 4, false,   0L, OfferingMode.OPT_OUT,   80.00,  110.00},
-            {1, 1, true,   60L, OfferingMode.MANDATORY, 75.00,  110.00},
-            {1, 3, true,   30L, OfferingMode.OPT_IN,    75.00,  105.00},
-            {1, 6, false,   0L, OfferingMode.OPT_OUT,   75.00,  100.00},
-            {2, 0, true,   15L, OfferingMode.OPT_IN,   200.00,  350.00},
-            {2, 2, true,    8L, OfferingMode.OPT_OUT,  200.00,  340.00},
-            {3, 1, false,   0L, OfferingMode.OPT_IN,   150.00,  250.00},
-            {3, 5, true,   20L, OfferingMode.OPT_OUT,  150.00,  240.00},
-            {4, 0, true,   50L, OfferingMode.MANDATORY, 500.00, 800.00},
-            {4, 3, true,   25L, OfferingMode.MANDATORY, 500.00, 790.00},
-            {4, 6, false,   0L, OfferingMode.OPT_IN,   500.00,  780.00},
+            // Winter Tyre Set
+            {0, 0, true,  120L, OfferingMode.MANDATORY,  80.00,  120.00},
+            {0, 2, true,   45L, OfferingMode.OPT_IN,     80.00,  115.00},
+            {0, 4, false,   0L, OfferingMode.OPT_OUT,    80.00,  110.00},
+            // Summer Tyre Set
+            {1, 1, true,   60L, OfferingMode.MANDATORY,  75.00,  110.00},
+            {1, 3, true,   30L, OfferingMode.OPT_IN,     75.00,  105.00},
+            {1, 6, false,   0L, OfferingMode.OPT_OUT,    75.00,  100.00},
+            // Alloy Rim Set
+            {2, 0, true,   25L, OfferingMode.OPT_IN,    120.00,  200.00},
+            {2, 5, true,   10L, OfferingMode.OPT_OUT,   120.00,  195.00},
+            // Annual Maintenance
+            {3, 0, true,   15L, OfferingMode.OPT_IN,    200.00,  350.00},
+            {3, 2, true,    8L, OfferingMode.OPT_OUT,   200.00,  340.00},
+            // Brake Service
+            {4, 1, false,   0L, OfferingMode.OPT_IN,    150.00,  250.00},
+            {4, 5, true,   20L, OfferingMode.OPT_OUT,   150.00,  240.00},
+            // Road Inspection
+            {5, 1, false,   0L, OfferingMode.OPT_IN,    100.00,  175.00},
+            // Fleet Insurance Policy
+            {6, 0, true,   50L, OfferingMode.MANDATORY,  500.00, 800.00},
+            {6, 3, true,   25L, OfferingMode.MANDATORY,  500.00, 790.00},
+            {6, 6, false,   0L, OfferingMode.OPT_IN,    500.00,  780.00},
+            // Third-Party Policy
+            {7, 0, true,   40L, OfferingMode.MANDATORY,  300.00, 480.00},
+            {7, 4, true,   18L, OfferingMode.OPT_IN,    300.00,  470.00},
         };
 
         for (Object[] e : entries) {

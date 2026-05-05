@@ -30,11 +30,32 @@ public class ProductController {
     @PostMapping("/create")
     public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
         return ResponseEntity.ok(productService.createProduct(productDTO));
+
     }
 
+    /**
+     * GET /products?subcategoryId=10
+     * GET /products?categoryId=5
+     * GET /products?categoryId=5&subcategoryId=10
+     * GET /products?productType=PHYSICAL&status=PUBLISHED&categoryId=5
+     */
     @GetMapping
-    public ResponseEntity<List<ProductDTO>> getAllProducts() {
-        return ResponseEntity.ok(productService.getAllProducts());
+    public ResponseEntity<List<ProductDTO>> getAllProducts(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String categoryName,
+            @RequestParam(required = false) String subcategoryName,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long subcategoryId,
+            @RequestParam(required = false) ProductType productType,
+            @RequestParam(required = false) ProductStatus status) {
+
+        ProductFilterDTO filterDTO = new ProductFilterDTO();
+        filterDTO.setName(name);
+        filterDTO.setCategoryId(categoryId);
+        filterDTO.setProductType(productType);
+        filterDTO.setStatus(status);
+
+        return ResponseEntity.ok(productService.getFilteredProducts(filterDTO));
     }
 
     @GetMapping("/filter")
@@ -68,4 +89,17 @@ public class ProductController {
     public ResponseEntity<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO productDTO) {
         return ResponseEntity.ok(productService.updateProduct(id, productDTO));
     }
+
+    @GetMapping("/by-category/{categoryId}")
+    public ResponseEntity<List<ProductDTO>> getProductsByCategory(@PathVariable Long categoryId) {
+        List<ProductDTO> products = productService.getProductsByCategory(categoryId);
+        return ResponseEntity.ok(products);
+    }
+
+    @GetMapping("/by-subcategory/{subcategoryId}")
+    public ResponseEntity<List<ProductDTO>> getProductsBySubcategory(@PathVariable Long subcategoryId) {
+        List<ProductDTO> products = productService.getProductsBySubcategory(subcategoryId);
+        return ResponseEntity.ok(products);
+    }
+
 }

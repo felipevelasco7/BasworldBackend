@@ -23,6 +23,12 @@ public class ProductFilterDTO {
 
     private Long categoryId;
 
+    private String categoryName;
+
+    private String subcategoryName;
+
+    private Long subcategoryId;
+
     private String depotName;
 
     private Boolean available;

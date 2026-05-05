@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
 @Table(name = "categories")
 @Getter @Setter
@@ -25,4 +27,7 @@ public class Category {
     @Enumerated(EnumType.STRING)
     @Column(name = "product_type")
     private ProductType productType;
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+    private List<Subcategory> subcategories;
 }

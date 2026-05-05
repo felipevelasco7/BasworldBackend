@@ -15,5 +15,8 @@ public interface ProductService {
     ProductDTO updateProduct(Long id, ProductDTO productDTO);
     ProductDTO getProductById(Long id);
 
+    List<ProductDTO> getProductsByCategory(Long categoryId);
+    List<ProductDTO> getProductsBySubcategory(Long subcategoryId);
+
 
 }
