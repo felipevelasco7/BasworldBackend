@@ -2,7 +2,6 @@ package com.basworld_backend.repository;
 
 import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.Status;
 import org.springframework.data.jpa.domain.Specification;
 import com.basworld_backend.entity.enums.ProductStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +17,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findBySubcategoryId(Long subcategoryId);
     List<Product> findByNameContainingIgnoreCase(String name);
-    List<Product> findByProductTypeAndStatus(ProductType productType, Status status);
+    List<Product> findByProductTypeAndStatus(ProductType productType, ProductStatus status);
     List<Product> findAll(Specification<Product> spec);
 }

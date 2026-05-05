@@ -8,10 +8,7 @@ import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.entity.*;
 import com.basworld_backend.mapper.ProductMapper;
-import com.basworld_backend.repository.CategoryRepository;
-import com.basworld_backend.repository.ProductRepository;
-import com.basworld_backend.repository.ProductSpecification;
-import com.basworld_backend.repository.SubcategoryRepository;
+import com.basworld_backend.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,12 +25,14 @@ public class ProductServiceImpl implements ProductService {
 
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
+    private final ProductTypeRepository productTypeRepository;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
+    public ProductServiceImpl(ProductTypeRepository productTypeRepository, ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.categoryRepository = categoryRepository;
         this.subcategoryRepository = subcategoryRepository;
+        this.productTypeRepository =  productTypeRepository;
     }
 
     @Override
@@ -46,21 +45,22 @@ public class ProductServiceImpl implements ProductService {
         Product product = new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : Status.DRAFT);
-        product.setProductType(productDTO.getProductType());
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
+        product.setProductType(productTypeRepository.getReferenceById(productDTO.getProductTypeId()));
+        //product.setProductType.(productDTO.getProductTypeId());
 
         product.setCategory(category);
         product.setSubcategory(subcategory);
         return productMapper.toProductDTO(productRepository.save(product));
     }
 
-    @Override
-    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
-        return productRepository.findAll(ProductSpecification.filter(filterDTO))
-                .stream()
-                .map(productMapper::toProductDTO)
-                .collect(Collectors.toList());
-    }
+//    @Override
+//    public List<ProductDTO> getFilteredProducts(ProductFilterDTO filterDTO) {
+//        return productRepository.findAll(ProductSpecification.filter(filterDTO))
+//                .stream()
+//                .map(productMapper::toProductDTO)
+//                .collect(Collectors.toList());
+//    }
     @Override
     public List<ProductDTO> getFilteredProducts(ProductFilterDTO filter) {
         List<Product> productList = productRepository.findAll();
@@ -82,22 +82,22 @@ public class ProductServiceImpl implements ProductService {
         return result;
     }
 
-    @Override
-    public ProductFilterOptionsDTO getFilterOptions() {
-        return new ProductFilterOptionsDTO(
-                Arrays.asList(ProductType.values()),
-                Arrays.asList(Status.values()),
-                categoryRepository.findByIsActive(true)
-                        .stream()
-                        .map(Category::getName)
-                        .collect(Collectors.toList()),
-                subcategoryRepository.findAll()
-                        .stream()
-                        .filter(Subcategory::getIsActive)
-                        .map(Subcategory::getName)
-                        .collect(Collectors.toList())
-        );
-    }
+//    @Override
+//    public ProductFilterOptionsDTO getFilterOptions() {
+//        return new ProductFilterOptionsDTO(
+//                Arrays.asList(ProductType.values()),
+//                Arrays.asList(Status.values()),
+//                categoryRepository.findByIsActive(true)
+//                        .stream()
+//                        .map(Category::getName)
+//                        .collect(Collectors.toList()),
+//                subcategoryRepository.findAll()
+//                        .stream()
+//                        .filter(Subcategory::getIsActive)
+//                        .map(Subcategory::getName)
+//                        .collect(Collectors.toList())
+//        );
+//    }
      @Override
     public ProductFilterOptionsDTO getFilterOptions() {
         ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
@@ -106,13 +106,13 @@ public class ProductServiceImpl implements ProductService {
         return dto;
     }
 
-    @Override
-    public List<ProductDTO> getAllProducts() {
-        return productRepository.findAll()
-                .stream()
-                .map(productMapper::toProductDTO)
-                .collect(Collectors.toList());
-    }
+//    @Override
+//    public List<ProductDTO> getAllProducts2() {
+//        return productRepository.findAll()
+//                .stream()
+//                .map(productMapper::toProductDTO)
+//                .collect(Collectors.toList());
+//    }
 
         @Override
     public List<ProductDTO> getAllProducts() {
@@ -139,8 +139,8 @@ public class ProductServiceImpl implements ProductService {
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
         product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : product.getStatus());
-        product.setProductType(productDTO.getProductType());
-
+        product.setProductType(productTypeRepository.getReferenceById(productDTO.getProductTypeId()));
+        //???
         product.setCategory(category);
         product.setSubcategory(subcategory);
         return productMapper.toProductDTO(productRepository.save(product));

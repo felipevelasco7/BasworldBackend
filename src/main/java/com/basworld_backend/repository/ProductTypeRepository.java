@@ -10,4 +10,5 @@ import java.util.Optional;
 @Repository
 public interface ProductTypeRepository extends JpaRepository<ProductType, Long> {
     Optional<ProductType> findByName(ProductTypeName name);
+
 }

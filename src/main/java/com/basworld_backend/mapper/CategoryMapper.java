@@ -26,7 +26,7 @@ public class CategoryMapper {
         dto.setId(category.getId());
         dto.setName(category.getName());
         dto.setProductType(category.getProductType());
-        dto.setIsActive(category.getIsActive());
+        dto.setIsActive(category.getActive());
 
         if (category.getSubcategories() != null) {
             dto.setSubcategories(
@@ -48,7 +48,7 @@ public class CategoryMapper {
         category.setId(dto.getId());
         category.setName(dto.getName());
         category.setProductType(dto.getProductType());
-        category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
+        category.setActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
         return category;
     }

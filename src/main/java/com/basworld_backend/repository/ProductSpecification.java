@@ -34,8 +34,8 @@ public class ProductSpecification {
                 ));
             }
 
-            if (filterDTO.getProductType() != null) {
-                predicates.add(criteriaBuilder.equal(root.get("productType"), filterDTO.getProductType()));
+            if (filterDTO.getProductTypeId() != null) {
+                predicates.add(criteriaBuilder.equal(root.get("productType"), filterDTO.getProductTypeId()));
             }
 
             if (filterDTO.getStatus() != null) {

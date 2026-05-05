@@ -4,6 +4,7 @@ import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Subcategory;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.SubcategoryRepository;
@@ -44,14 +45,14 @@ class SubcategoryServiceTest {
         category = new Category();
         category.setId(1L);
         category.setName("Electronics");
-        category.setProductType(ProductType.PHYSICAL);
-        category.setIsActive(true);
+        category.setProductType(ProductTypeName.PHYSICAL);
+        category.setActive(true);
 
         subcategory = new Subcategory();
         subcategory.setId(10L);
         subcategory.setName("Smartphones");
         subcategory.setCategory(category);
-        subcategory.setIsActive(true);
+        subcategory.setActive(true);
 
         subcategoryDTO = new SubcategoryDTO();
         subcategoryDTO.setId(10L);
@@ -142,7 +143,7 @@ class SubcategoryServiceTest {
     @Test
     void testGetActiveSubcategoriesByCategoryId() {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(subcategoryRepository.findByCategoryIdAndIsActiveTrue(1L))
+        when(subcategoryRepository.findByCategoryIdAndActiveTrue(1L))
                 .thenReturn(Arrays.asList(subcategory));
         when(subcategoryMapper.toSubcategoryDTOList(Arrays.asList(subcategory)))
                 .thenReturn(Arrays.asList(subcategoryDTO));
@@ -164,7 +165,7 @@ class SubcategoryServiceTest {
         Subcategory existingSubcategory = new Subcategory();
         existingSubcategory.setId(10L);
         existingSubcategory.setName("Smartphones");
-        existingSubcategory.setIsActive(true);
+        existingSubcategory.setActive(true);
         existingSubcategory.setCategory(category);
 
         SubcategoryDTO expectedDTO = new SubcategoryDTO();
@@ -217,23 +218,23 @@ class SubcategoryServiceTest {
 
     @Test
     void testActivateSubcategory() {
-        subcategory.setIsActive(false);
+        subcategory.setActive(false);
         when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(subcategory));
 
         subcategoryService.activateSubcategory(10L);
 
-        assertThat(subcategory.getIsActive()).isTrue();
+        assertThat(subcategory.getActive()).isTrue();
         verify(subcategoryRepository).save(subcategory);
     }
 
     @Test
     void testDeactivateSubcategory() {
-        subcategory.setIsActive(true);
+        subcategory.setActive(true);
         when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(subcategory));
 
         subcategoryService.deactivateSubcategory(10L);
 
-        assertThat(subcategory.getIsActive()).isFalse();
+        assertThat(subcategory.getActive()).isFalse();
         verify(subcategoryRepository).save(subcategory);
     }
 

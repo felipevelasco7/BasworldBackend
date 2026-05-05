@@ -1,0 +1,462 @@
+###
+### VARIABLES
+###
+@host = http://localhost:8080
+
+###
+### ========================================
+### CATEGORIES - CRUD Operations
+### ========================================
+###
+
+### CREATE CATEGORY - Success (PHYSICAL)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Success (DOCUMENT)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Manuals",
+  "productType": "DOCUMENT",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Duplicate (should fail with 409)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Different product type same name (should succeed)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "DOCUMENT",
+  "isActive": true
+}
+
+###
+### GET ALL CATEGORIES
+GET {{host}}/categories
+
+###
+### GET CATEGORY BY ID
+GET {{host}}/categories/2
+
+###
+### GET CATEGORY BY ID - Not found (404)
+GET {{host}}/categories/999
+
+###
+### GET CATEGORIES BY PRODUCT TYPE - PHYSICAL
+GET {{host}}/categories/filter/product-type?type=PHYSICAL
+
+###
+### GET CATEGORIES BY PRODUCT TYPE - DOCUMENT
+GET {{host}}/categories/filter/product-type?type=DOCUMENT
+
+###
+### GET ACTIVE CATEGORIES
+GET {{host}}/categories/active
+
+###
+### UPDATE CATEGORY
+PUT {{host}}/categories/2
+Content-Type: application/json
+
+{
+  "name": "Electronics - Updated",
+  "productType": "PHYSICAL",
+  "isActive": false
+}
+
+###
+### UPDATE CATEGORY - Not found (404)
+PUT {{host}}/categories/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### ACTIVATE CATEGORY
+PATCH {{host}}/categories/2/activate
+
+###
+### DEACTIVATE CATEGORY
+PATCH {{host}}/categories/1/deactivate
+
+###
+### DELETE CATEGORY
+DELETE {{host}}/categories/3
+
+###
+### DELETE CATEGORY - Not found (404)
+DELETE {{host}}/categories/999
+
+###
+### ========================================
+### SUBCATEGORIES - CRUD Operations
+### ========================================
+###
+
+### CREATE SUBCATEGORY - Success
+POST {{host}}/categories/2/subcategories
+Content-Type: application/json
+
+{
+  "name": "new 2 2",
+  "isActive": true,
+  "categoryId": 2
+}
+
+### THE PARAMETR DOES NOTHING BECAUSE THE CAT ID IS IN THE URL
+### CREATE SUBCATEGORY - Another one
+POST {{host}}/categories/2/subcategories
+Content-Type: application/json
+
+{
+  "name": "new test 2",
+  "isActive": true,
+  "categoryId": 2
+
+}
+
+###
+### CREATE SUBCATEGORY - Category not found (404)
+POST {{host}}/categories/999/subcategories
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "isActive": true,
+  "categoryId": 2
+
+}
+
+###
+### GET SUBCATEGORY BY ID
+GET {{host}}/categories/4/subcategories/2
+
+###
+### GET SUBCATEGORY BY ID - Not found (404)
+GET {{host}}/categories/1/subcategories/999
+
+###
+### GET ALL SUBCATEGORIES BY CATEGORY
+GET {{host}}/categories/4/subcategories
+
+###
+### GET ACTIVE SUBCATEGORIES
+GET {{host}}/categories/2/subcategories/active?categoryId=2
+
+### HERE THE CAT ID DOES WORK but THE URL aswell
+### UPDATE SUBCATEGORY
+PUT {{host}}/categories/2/subcategories/2
+Content-Type: application/json
+
+{
+  "name": "Updated Smartphones",
+  "isActive": true,
+  "categoryId": 2
+}
+
+###
+### UPDATE SUBCATEGORY - Not found (404)
+PUT {{host}}/categories/2/subcategories/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "isActive": true,
+  "categoryId": 2
+
+}
+
+###
+### ACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/2/subcategories/2/activate
+
+###
+### DEACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/2/subcategories/2/deactivate
+
+###
+### DELETE SUBCATEGORY
+DELETE {{host}}/categories/1/subcategories/1
+
+###
+### DELETE SUBCATEGORY - Not found (404)
+DELETE {{host}}/categories/1/subcategories/999
+
+###
+### ========================================
+### PRODUCTS - CRUD Operations
+### ========================================
+###
+
+### CREATE PRODUCT - Success
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "iPhone 15 Pro",
+  "description": "Latest Apple smartphone with A17 Pro chip",
+  "status": "ACTIVE",
+  "productTypeId": 1,
+  "categoryId": 2,
+  "subcategoryId": 2
+}
+
+###
+### CREATE PRODUCT - Another one
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "Samsung Galaxy S24",
+  "description": "Latest Samsung flagship",
+  "status": "DRAFT",
+  "productTypeId": 1,
+  "categoryId": 4,
+  "subcategoryId": 4
+}
+
+###
+### CREATE PRODUCT - Category not found (404)
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "description": "Test",
+  "status": "ARCHIVED",
+  "productTypeId": 1,
+  "categoryId": 999,
+  "subcategoryId": 2
+}
+
+###
+### CREATE PRODUCT - Subcategory not found (404)
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "description": "Test",
+  "status": "ACTIVE",
+  "productTypeId": 1,
+  "categoryId": 1,
+  "subcategoryId": 999
+}
+
+###
+### CREATE PRODUCT - ProductType not found (404)
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "description": "Test",
+  "status": "ARCHIVED",
+  "productTypeId": 999,
+  "categoryId": 2,
+  "subcategoryId": 2
+}
+
+###
+### CREATE PRODUCT - Subcategory belongs to different category (should fail)
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "description": "Test",
+  "status": "ACTIVE",
+  "productTypeId": 1,
+  "categoryId": 2,
+  "subcategoryId": 999
+}
+
+###
+### CREATE PRODUCT - Missing required field (400)
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "description": "Missing name",
+  "status": "AVAILABLE"
+}
+
+### FAILING
+### GET ALL PRODUCTS
+GET {{host}}/products
+
+###
+### GET ALL PRODUCTS - Filter by category
+GET {{host}}/products?categoryId=2
+
+###
+### GET ALL PRODUCTS - Filter by subcategory
+GET {{host}}/products?subcategoryId=2
+
+###
+### GET ALL PRODUCTS - Filter by both category and subcategory
+GET {{host}}/products?categoryId=2&subcategoryId=2
+
+### WORKS
+### GET PRODUCTS - Filter by productType and status
+GET {{host}}/products/filter?productTypeId=1&status=ACTIVE
+
+### WORKS FROM HERE
+### GET PRODUCT BY ID
+GET {{host}}/products/1
+
+###
+### GET PRODUCT BY ID - Not found (404)
+GET {{host}}/products/999
+
+###
+### GET PRODUCTS BY CATEGORY
+GET {{host}}/products/by-category/2
+
+###
+### GET PRODUCTS BY CATEGORY - Not found (404)
+GET {{host}}/products/by-category/999
+
+###
+### GET PRODUCTS BY SUBCATEGORY
+GET {{host}}/products/by-subcategory/2
+
+###
+### GET PRODUCTS BY SUBCATEGORY - Not found (404)
+GET {{host}}/products/by-subcategory/999
+
+###
+### GET FILTER OPTIONS
+GET {{host}}/products/filteroptions
+
+###
+### UPDATE PRODUCT
+PUT {{host}}/products/1
+Content-Type: application/json
+
+{
+  "name": "iPhone 15 Pro Max",
+  "description": "Updated to Pro Max",
+  "status": "ACTIVE",
+  "productTypeId": 1,
+  "categoryId": 4,
+  "subcategoryId": 4
+}
+
+###
+### UPDATE PRODUCT - Not found (404)
+PUT {{host}}/products/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "description": "Test",
+  "status": "AVAILABLE",
+  "productTypeId": 1,
+  "categoryId": 1,
+  "subcategoryId": 2
+}
+
+###
+### DELETE PRODUCT
+DELETE {{host}}/products/2
+
+###
+### DELETE PRODUCT - Not found (404)
+DELETE {{host}}/products/999
+
+###
+### ========================================
+### WORKFLOW TEST - Complete CRUD Flow
+### ========================================
+###
+
+### Step 1: Get all categories
+GET {{host}}/categories
+
+###
+### Step 2: Create a new product
+POST {{host}}/products/create
+Content-Type: application/json
+
+{
+  "name": "tyres",
+  "description": "Big truck tyres",
+  "status": "ACTIVE",
+  "productTypeId": 1,
+  "categoryId": 3,
+  "subcategoryId": 3
+}
+
+###
+### Step 3: Get all products
+GET {{host}}/products
+
+###
+### Step 4: Get products by category
+GET {{host}}/products/by-category/3
+
+###
+### Step 5: Get filtered products (status)
+GET {{host}}/products/filter?status=ACTIVE
+
+###
+### Step 6: Get product details
+GET {{host}}/products/3
+
+###
+### Step 7: Update product status
+PUT {{host}}/products/3
+Content-Type: application/json
+
+{
+  "name": "MacBook Pro 16",
+  "description": "Out of stock - Updated",
+  "status": "ARCHIVED",
+  "productTypeId": 1,
+  "categoryId": 3,
+  "subcategoryId": 3
+}
+
+###
+### Step 8: Get products by subcategory
+GET {{host}}/products/by-subcategory/3
+
+###
+### Step 9: Verify product update
+GET {{host}}/products/3
+
+###
+### Step 10: Delete product
+DELETE {{host}}/products/3
+
+###
+### Step 11: Verify deletion (should return empty)
+GET {{host}}/products/by-category/3

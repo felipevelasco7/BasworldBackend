@@ -21,6 +21,4 @@ public class ProductFilterDTO {
     private Long productTypeId;
 
     private ProductStatus status;
-
-    private Long categoryId;
 }

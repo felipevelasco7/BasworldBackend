@@ -3,6 +3,7 @@ package com.basworld_backend.service;
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import org.springframework.http.HttpStatus;
@@ -44,14 +45,14 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<CategoryDTO> getCategoriesByProductType(ProductType productType) {
+    public List<CategoryDTO> getCategoriesByProductType(ProductTypeName productType) {
         List<Category> categories = categoryRepository.findByProductType(productType);
         return categoryMapper.toCategoryDTOList(categories);
     }
 
     @Override
     public List<CategoryDTO> getActiveCategories() {
-        List<Category> categories = categoryRepository.findByIsActive(true);
+        List<Category> categories = categoryRepository.findByActive(true);
         return categoryMapper.toCategoryDTOList(categories);
     }
 
@@ -69,7 +70,7 @@ public class CategoryServiceImpl implements CategoryService {
         }
         category.setName(categoryDTO.getName());
         category.setProductType(categoryDTO.getProductType()); 
-        category.setIsActive(categoryDTO.getIsActive());
+        category.setActive(categoryDTO.getIsActive());
 
         Category updated = categoryRepository.save(category);
         return categoryMapper.toCategoryDTO(updated);
@@ -84,14 +85,14 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void activateCategory(Long id) {
         Category category = verifyById(id);
-        category.setIsActive(true);
+        category.setActive(true);
         categoryRepository.save(category);
     }
 
     @Override
     public void deactivateCategory(Long id) {
         Category category = verifyById(id);
-        category.setIsActive(false);
+        category.setActive(false);
         categoryRepository.save(category);
     }
 
@@ -103,7 +104,7 @@ public class CategoryServiceImpl implements CategoryService {
                 ));
     }
 
-    private void validateCategoryNameAndProductType(String name, ProductType productType) {
+    private void validateCategoryNameAndProductType(String name, ProductTypeName productType) {
         categoryRepository.findByNameAndProductType(name, productType)
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(

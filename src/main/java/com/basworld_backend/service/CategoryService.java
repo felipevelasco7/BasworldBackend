@@ -2,6 +2,7 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,7 +15,7 @@ public interface CategoryService {
 
     List<CategoryDTO> getAllCategories();
 
-    List<CategoryDTO> getCategoriesByProductType(ProductType productType);
+    List<CategoryDTO> getCategoriesByProductType(ProductTypeName productType);
 
     List<CategoryDTO> getActiveCategories();
 

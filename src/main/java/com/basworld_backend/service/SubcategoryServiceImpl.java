@@ -53,7 +53,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public List<SubcategoryDTO> getActiveSubcategoriesByCategoryId(Long categoryId) {
         verifyCategoryExists(categoryId);
-        List<Subcategory> subcategories = subcategoryRepository.findByCategoryIdAndIsActiveTrue(categoryId);
+        List<Subcategory> subcategories = subcategoryRepository.findByCategoryIdAndActiveTrue(categoryId);
         return subcategoryMapper.toSubcategoryDTOList(subcategories);
     }
 
@@ -71,7 +71,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
         }
 
         subcategory.setName(subcategoryDTO.getName());
-        subcategory.setIsActive(subcategoryDTO.getIsActive());
+        subcategory.setActive(subcategoryDTO.getIsActive());
         
         if (categoryChanged) {
             subcategory.setCategory(newCategory);
@@ -90,14 +90,14 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public void activateSubcategory(Long id) {
         Subcategory subcategory = verifySubcategoryExists(id);
-        subcategory.setIsActive(true);
+        subcategory.setActive(true);
         subcategoryRepository.save(subcategory);
     }
 
     @Override
     public void deactivateSubcategory(Long id) {
         Subcategory subcategory = verifySubcategoryExists(id);
-        subcategory.setIsActive(false);
+        subcategory.setActive(false);
         subcategoryRepository.save(subcategory);
     }
 

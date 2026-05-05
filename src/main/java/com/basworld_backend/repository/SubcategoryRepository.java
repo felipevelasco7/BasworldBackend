@@ -9,16 +9,15 @@ import java.util.Optional;
 
 @Repository
 public interface SubcategoryRepository extends JpaRepository<Subcategory, Long> {
-    List<Subcategory> findByCategoryIdAndIsActiveTrue(Long categoryId);
+    List<Subcategory> findByCategoryIdAndActiveTrue(Long categoryId);
 
-    List<Subcategory> findByIsActive(Boolean isActive);
+    List<Subcategory> findByActive(Boolean isActive);
 
     Optional<Subcategory> findByNameAndCategoryId(String name, Long categoryId);
 
     List<Subcategory> findByCategoryId(Long categoryId);
 
     //new methods
-    List<Subcategory> findByCategoryId(Long categoryId);
     List<Subcategory> findByActiveTrue();
 
 }

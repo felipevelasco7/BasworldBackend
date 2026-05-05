@@ -3,6 +3,7 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
+import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
@@ -43,7 +44,7 @@ public class ProductController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long subcategoryId,
             @RequestParam(required = false) ProductType productType,
-            @RequestParam(required = false) Status status) {
+            @RequestParam(required = false) ProductStatus status) {
 
         ProductFilterDTO filterDTO = new ProductFilterDTO();
         filterDTO.setName(name);
@@ -51,8 +52,9 @@ public class ProductController {
         filterDTO.setSubcategoryId(subcategoryId);
         filterDTO.setCategoryName(categoryName);
         filterDTO.setSubcategoryName(subcategoryName);
-
-        filterDTO.setProductType(productType);
+        if (productType != null) {
+            filterDTO.setProductTypeId(productType.getId());
+        }
         filterDTO.setStatus(status);
 
         return ResponseEntity.ok(productService.getFilteredProducts(filterDTO));

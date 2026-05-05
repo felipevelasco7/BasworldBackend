@@ -3,8 +3,8 @@ package com.basworld_backend;
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.Subcategory;
+import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
@@ -31,12 +31,12 @@ import static org.assertj.core.api.Assertions.*;
 @DisplayName("Category & Subcategory - Comprehensive Tests")
 class CategoryFeatureComprehensiveTest {
 
-    static Category createCategory(String name, ProductType productType, boolean isActive) {
+    static Category createCategory(String name, ProductTypeName productType, boolean isActive) {
         Category category = new Category();
         //category.setId(1L);
         category.setName(name);
         category.setProductType(productType);
-        category.setIsActive(isActive);
+        category.setActive(isActive);
         return category;
     }
 
@@ -45,7 +45,7 @@ class CategoryFeatureComprehensiveTest {
         if(id != null) subcategory.setId(id);
         subcategory.setName(name);
         subcategory.setCategory(category);
-        subcategory.setIsActive(isActive);
+        subcategory.setActive(isActive);
         return subcategory;
     }
 
@@ -67,7 +67,7 @@ class CategoryFeatureComprehensiveTest {
         @Test
         @DisplayName("Map category entity to DTO")
         void testToCategoryDTO() {
-            Category category = createCategory("Electronics", ProductType.PHYSICAL, true);
+            Category category = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
             category.setId(1L);
 
             CategoryDTO dto = categoryMapper.toCategoryDTO(category);
@@ -84,14 +84,14 @@ class CategoryFeatureComprehensiveTest {
             CategoryDTO dto = new CategoryDTO();
             dto.setId(1L);
             dto.setName("Electronics");
-            dto.setProductType(ProductType.PHYSICAL);
+            dto.setProductType(ProductTypeName.PHYSICAL);
             dto.setIsActive(true);
 
             Category category = categoryMapper.toCategory(dto);
 
             assertThat(category).isNotNull();
             assertThat(category.getName()).isEqualTo("Electronics");
-            assertThat(category.getIsActive()).isTrue();
+            assertThat(category.getActive()).isTrue();
         }
 
         @Test
@@ -104,7 +104,7 @@ class CategoryFeatureComprehensiveTest {
         @Test
         @DisplayName("Map subcategory entity to DTO")
         void testToSubcategoryDTO() {
-            Category category = createCategory("Electronics", ProductType.PHYSICAL, true);
+            Category category = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
             category.setId(1L);
 
             Subcategory subcategory = createSubcategory("Smartphones", category, true, 10L);
@@ -127,11 +127,11 @@ class CategoryFeatureComprehensiveTest {
 
         @BeforeEach
         void setUp() {
-            category = createCategory( "Electronics", ProductType.PHYSICAL, true);
+            category = createCategory( "Electronics", ProductTypeName.PHYSICAL, true);
             subcategory = createSubcategory( "Smartphones", category, true, 10L);
             subcategory.setId(10L);
             subcategory.setName("Smartphones");
-            subcategory.setIsActive(true);
+            subcategory.setActive(true);
         }
 
         @Test
@@ -166,14 +166,14 @@ class CategoryFeatureComprehensiveTest {
         @Test
         @DisplayName("Category can be activated and deactivated")
         void testCategoryActivationToggle() {
-            category.setIsActive(true);
-            assertThat(category.getIsActive()).isTrue();
+            category.setActive(true);
+            assertThat(category.getActive()).isTrue();
 
-            category.setIsActive(false);
-            assertThat(category.getIsActive()).isFalse();
+            category.setActive(false);
+            assertThat(category.getActive()).isFalse();
 
-            category.setIsActive(true);
-            assertThat(category.getIsActive()).isTrue();
+            category.setActive(true);
+            assertThat(category.getActive()).isTrue();
         }
     }
 }
@@ -199,20 +199,20 @@ class CategoryIntegrationTest {
     @Test
     @DisplayName("Create and retrieve category from database")
     void testCreateAndRetrieveCategoryFromDatabase() {
-        Category category = createCategory("Electronics", ProductType.PHYSICAL, true);
+        Category category = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
 
         Category saved = categoryRepository.save(category);
         Category retrieved = categoryRepository.findById(saved.getId()).orElse(null);
 
         assertThat(retrieved).isNotNull();
         assertThat(retrieved.getName()).isEqualTo("Electronics");
-        assertThat(retrieved.getIsActive()).isTrue();
+        assertThat(retrieved.getActive()).isTrue();
     }
 
     @Test
     @DisplayName("Create and retrieve subcategory with category relationship")
     void testCreateAndRetrieveSubcategoryWithRelationship() {
-        Category category = createCategory("Electronics", ProductType.PHYSICAL, true);
+        Category category = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
         Category savedCategory = categoryRepository.save(category);
 
         Subcategory subcategory = CategoryFeatureComprehensiveTest.createSubcategory( "Smartphones", savedCategory, true, null);
@@ -228,7 +228,7 @@ class CategoryIntegrationTest {
     @Test
     @DisplayName("Cascade delete removes subcategories")
     void testCascadeDeleteSubcategories() {
-        Category category = createCategory("Electronics", ProductType.PHYSICAL, true);
+        Category category = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
         Category saved = categoryRepository.save(category);
 
         Long categoryId = saved.getId();
@@ -253,10 +253,10 @@ class CategoryIntegrationTest {
     @Test
     @DisplayName("Can create same subcategory name in different categories")
     void testSameSubcategoryNameDifferentCategories() {
-        Category cat1 = createCategory("Electronics", ProductType.PHYSICAL, true);
+        Category cat1 = createCategory("Electronics", ProductTypeName.PHYSICAL, true);
         Category savedCat1 = categoryRepository.save(cat1);
 
-        Category cat2 = createCategory("Furniture", ProductType.PHYSICAL, true);
+        Category cat2 = createCategory("Furniture", ProductTypeName.PHYSICAL, true);
         Category savedCat2 = categoryRepository.save(cat2);
 
         Subcategory sub1 = createSubcategory("Phones", savedCat1, true, null);
@@ -287,10 +287,10 @@ class CategoryRepositoryTest {
     @Test
     @DisplayName("Find category by name and product type")
     void testFindByNameAndProductType() {
-        Category category = createCategory( "Electronics", ProductType.PHYSICAL, true);
+        Category category = createCategory( "Electronics", ProductTypeName.PHYSICAL, true);
         categoryRepository.save(category);
 
-        Optional<Category> found = categoryRepository.findByNameAndProductType("Electronics", ProductType.PHYSICAL);
+        Optional<Category> found = categoryRepository.findByNameAndProductType("Electronics", ProductTypeName.PHYSICAL);
 
         assertThat(found).isPresent();
         assertThat(found.get().getName()).isEqualTo("Electronics");
@@ -299,46 +299,46 @@ class CategoryRepositoryTest {
     @Test
     @DisplayName("Find categories by product type and active")
     void testFindByProductTypeAndIsActiveTrue() {
-        Category active = createCategory( "Active", ProductType.PHYSICAL, true);
+        Category active = createCategory( "Active", ProductTypeName.PHYSICAL, true);
         categoryRepository.save(active);
 
-        Category inactive = createCategory( "Inactive", ProductType.PHYSICAL, false);
+        Category inactive = createCategory( "Inactive", ProductTypeName.PHYSICAL, false);
         categoryRepository.save(inactive);
 
-        var result = categoryRepository.findByProductTypeAndIsActiveTrue(ProductType.PHYSICAL);
+        var result = categoryRepository.findByProductTypeAndActiveTrue(ProductTypeName.PHYSICAL);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getIsActive()).isTrue();
+        assertThat(result.get(0).getActive()).isTrue();
     }
 
     @Test
     @DisplayName("Find all categories by product type")
     void testFindByProductType() {
-        Category physical = createCategory( "Electronics", ProductType.PHYSICAL, true);
+        Category physical = createCategory( "Electronics", ProductTypeName.PHYSICAL, true);
         categoryRepository.save(physical);
 
-        Category document = createCategory( "Reports", ProductType.DOCUMENT, true);
+        Category document = createCategory( "Reports", ProductTypeName.DOCUMENT, true);
         categoryRepository.save(document);
 
-        var physicalCategories = categoryRepository.findByProductType(ProductType.PHYSICAL);
+        var physicalCategories = categoryRepository.findByProductType(ProductTypeName.PHYSICAL);
 
         assertThat(physicalCategories).hasSize(1);
-        assertThat(physicalCategories.get(0).getProductType()).isEqualTo(ProductType.PHYSICAL);
+        assertThat(physicalCategories.get(0).getProductType()).isEqualTo(ProductTypeName.PHYSICAL);
     }
 
     @Test
     @DisplayName("Find categories by active status")
     void testFindByIsActive() {
-        Category active = createCategory( "Active", ProductType.PHYSICAL, true);
+        Category active = createCategory( "Active", ProductTypeName.PHYSICAL, true);
         categoryRepository.save(active);
 
-        Category inactive = createCategory( "Inactive", ProductType.PHYSICAL, false);
+        Category inactive = createCategory( "Inactive", ProductTypeName.PHYSICAL, false);
         categoryRepository.save(inactive);
 
-        var result = categoryRepository.findByIsActive(true);
+        var result = categoryRepository.findByActive(true);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getIsActive()).isTrue();
+        assertThat(result.get(0).getActive()).isTrue();
     }
 }
 
@@ -359,7 +359,7 @@ class SubcategoryRepositoryTest {
         subcategoryRepository.deleteAll();
         categoryRepository.deleteAll();
 
-        category = createCategory( "Electronics", ProductType.PHYSICAL, true);
+        category = createCategory( "Electronics", ProductTypeName.PHYSICAL, true);
         categoryRepository.save(category);
     }
 
@@ -384,10 +384,10 @@ class SubcategoryRepositoryTest {
         Subcategory inactive = createSubcategory("Tablets", category, false, null);
         subcategoryRepository.save(inactive);
 
-        var result = subcategoryRepository.findByCategoryIdAndIsActiveTrue(category.getId());
+        var result = subcategoryRepository.findByCategoryIdAndActiveTrue(category.getId());
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getIsActive()).isTrue();
+        assertThat(result.get(0).getActive()).isTrue();
     }
 
     @Test
@@ -416,7 +416,7 @@ class ValidationTests {
     void testCategoryNameCannotBeBlank() {
         CategoryDTO dto = new CategoryDTO();
         dto.setName("   ");
-        dto.setProductType(ProductType.PHYSICAL);
+        dto.setProductType(ProductTypeName.PHYSICAL);
         dto.setIsActive(true);
 
         assertThat(dto.getName().trim()).isEmpty();
