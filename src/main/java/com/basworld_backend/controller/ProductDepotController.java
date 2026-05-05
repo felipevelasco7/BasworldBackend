@@ -1,9 +1,6 @@
 package com.basworld_backend.controller;
 
-import com.basworld_backend.dto.ProductAvailabilityDTO;
-import com.basworld_backend.dto.ProductDepotCreationDTO;
-import com.basworld_backend.dto.ProductFilterDTO;
-import com.basworld_backend.dto.ProductFilterOptionsDTO;
+import com.basworld_backend.dto.*;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductDepotService;
 import jakarta.validation.Valid;
@@ -15,7 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @RestController
-@RequestMapping("/productdepot")
+@RequestMapping("/product-depots")
 public class ProductDepotController {
 
     private final ProductDepotService productDepotService;
@@ -47,8 +44,8 @@ public class ProductDepotController {
     }
 
     @PutMapping("/{productId}/{depotId}")
-    public ProductAvailabilityDTO updateProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotCreationDTO dto) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Not implemented yet");
+    public ProductAvailabilityDTO updateProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotUpdateDTO dto) {
+        return productDepotService.updateProductDepotDetails(dto, productId, depotId);
     }
 
     @DeleteMapping("/{productId}/{depotId}")
