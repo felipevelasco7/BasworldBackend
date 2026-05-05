@@ -1,11 +1,15 @@
 package com.basworld_backend.config;
 
 import com.basworld_backend.entity.*;
+import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.entity.enums.ProductStatus;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -14,17 +18,20 @@ public class DataLoader implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
+    private final ProductDepotRepository productDepotRepository;
 
     public DataLoader(
             CountryRepository countryRepository,
             CategoryRepository categoryRepository,
             DepotRepository depotRepository,
-            ProductRepository productRepository
+            ProductRepository productRepository,
+            ProductDepotRepository productDepotRepository
     ) {
         this.countryRepository = countryRepository;
         this.categoryRepository = categoryRepository;
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
+        this.productDepotRepository = productDepotRepository;
     }
 
     @Override
@@ -33,6 +40,7 @@ public class DataLoader implements CommandLineRunner {
         seedCategories();
         seedDepots();
         seedProducts();
+        seedProductDepots();
     }
 
     private void seedCountries() {
@@ -126,6 +134,47 @@ public class DataLoader implements CommandLineRunner {
             product.setProductType((ProductType) p[3]);
             product.setCategory((Category) p[4]);
             productRepository.save(product);
+        }
+    }
+
+    private void seedProductDepots() {
+        if (productDepotRepository.count() > 0) return;
+
+        List<Depot> depots = depotRepository.findAll();
+        List<Product> products = productRepository.findAll();
+
+        // product index, depot index, available, stock, offeringMode, cost, price
+        Object[][] entries = {
+            {0, 0, true,  120L, OfferingMode.MANDATORY, 80.00,  120.00},
+            {0, 2, true,   45L, OfferingMode.OPT_IN,    80.00,  115.00},
+            {0, 4, false,   0L, OfferingMode.OPT_OUT,   80.00,  110.00},
+            {1, 1, true,   60L, OfferingMode.MANDATORY, 75.00,  110.00},
+            {1, 3, true,   30L, OfferingMode.OPT_IN,    75.00,  105.00},
+            {1, 6, false,   0L, OfferingMode.OPT_OUT,   75.00,  100.00},
+            {2, 0, true,   15L, OfferingMode.OPT_IN,   200.00,  350.00},
+            {2, 2, true,    8L, OfferingMode.OPT_OUT,  200.00,  340.00},
+            {3, 1, false,   0L, OfferingMode.OPT_IN,   150.00,  250.00},
+            {3, 5, true,   20L, OfferingMode.OPT_OUT,  150.00,  240.00},
+            {4, 0, true,   50L, OfferingMode.MANDATORY, 500.00, 800.00},
+            {4, 3, true,   25L, OfferingMode.MANDATORY, 500.00, 790.00},
+            {4, 6, false,   0L, OfferingMode.OPT_IN,   500.00,  780.00},
+        };
+
+        for (Object[] e : entries) {
+            Product product = products.get((int) e[0]);
+            Depot depot     = depots.get((int) e[1]);
+
+            ProductDepot pd = new ProductDepot();
+            pd.setId(new ProductDepotId(product.getId(), depot.getId()));
+            pd.setProduct(product);
+            pd.setDepot(depot);
+            pd.setAvailable((Boolean) e[2]);
+            pd.setStockQuantity((Long) e[3]);
+            pd.setOfferingMode((OfferingMode) e[4]);
+            pd.setCost(BigDecimal.valueOf((Double) e[5]));
+            pd.setPrice(BigDecimal.valueOf((Double) e[6]));
+
+            productDepotRepository.save(pd);
         }
     }
 }
