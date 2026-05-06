@@ -2,21 +2,24 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
+import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.entity.Subcategory;
-import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
+import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.SubcategoryRepository;
+import com.basworld_backend.service.Impl.CategoryServiceImpl;
 import com.basworld_backend.service.Impl.SubcategoryServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -46,8 +49,9 @@ class SubcategoryServiceTest {
         category = new Category();
         category.setId(1L);
         category.setName("Electronics");
-        category.setProductType(ProductTypeName.PHYSICAL);
+        category.setProductType(ProductType.PHYSICAL);
         category.setActive(true);
+        category.setSubcategories(new ArrayList<>());
 
         subcategory = new Subcategory();
         subcategory.setId(10L);
@@ -202,6 +206,10 @@ class SubcategoryServiceTest {
 
     @Test
     void testDeleteSubcategory() {
+        ProductRepository mockProductRepo = Mockito.mock(ProductRepository.class);
+        when(mockProductRepo.findBySubcategoryId(10L)).thenReturn(new ArrayList<>());
+        subcategoryService = new SubcategoryServiceImpl(subcategoryRepository, categoryRepository, subcategoryMapper, mockProductRepo);
+
         when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(subcategory));
 
         subcategoryService.deleteSubcategory(10L);

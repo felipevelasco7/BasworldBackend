@@ -2,19 +2,21 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.enums.ProductTypeName;
+import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
+import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.Impl.CategoryServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -41,19 +43,20 @@ class CategoryServiceTest {
         category = new Category();
         category.setId(1L);
         category.setName("Electronics");
-        category.setProductType(ProductTypeName.PHYSICAL);
+        category.setProductType(ProductType.PHYSICAL);
         category.setActive(true);
+        category.setSubcategories(new ArrayList<>());
 
         categoryDTO = new CategoryDTO();
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
-        categoryDTO.setProductType(ProductTypeName.PHYSICAL);
+        categoryDTO.setProductType(ProductType.PHYSICAL);
         categoryDTO.setIsActive(true);
     }
 
     @Test
     void testCreateCategorySuccess() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductTypeName.PHYSICAL))
+        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.PHYSICAL))
                 .thenReturn(Optional.empty());
         when(categoryMapper.toCategory(categoryDTO)).thenReturn(category);
         when(categoryRepository.save(category)).thenReturn(category);
@@ -68,7 +71,7 @@ class CategoryServiceTest {
 
     @Test
     void testCreateCategoryDuplicate() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductTypeName.PHYSICAL))
+        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.PHYSICAL))
                 .thenReturn(Optional.of(category));
 
         assertThatThrownBy(() -> categoryService.createCategory(categoryDTO))
@@ -110,13 +113,13 @@ class CategoryServiceTest {
     @Test
     void testGetCategoriesByProductType() {
         List<Category> categories = Arrays.asList(category);
-        when(categoryRepository.findByProductType(ProductTypeName.PHYSICAL)).thenReturn(categories);
+        when(categoryRepository.findByProductType(ProductType.PHYSICAL)).thenReturn(categories);
         when(categoryMapper.toCategoryDTOList(categories)).thenReturn(Arrays.asList(categoryDTO));
 
-        List<CategoryDTO> result = categoryService.getCategoriesByProductType(ProductTypeName.PHYSICAL);
+        List<CategoryDTO> result = categoryService.getCategoriesByProductType(ProductType.PHYSICAL);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getProductType()).isEqualTo(ProductTypeName.PHYSICAL);
+        assertThat(result.get(0).getProductType()).isEqualTo(ProductType.PHYSICAL);
     }
 
     @Test
@@ -136,10 +139,10 @@ class CategoryServiceTest {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setName("Updated Electronics");
         updateDTO.setIsActive(false);
-        updateDTO.setProductType(ProductTypeName.PHYSICAL);
+        updateDTO.setProductType(ProductType.PHYSICAL);
 
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(categoryRepository.findByNameAndProductType("Updated Electronics", ProductTypeName.PHYSICAL))
+        when(categoryRepository.findByNameAndProductType("Updated Electronics", ProductType.PHYSICAL))
                 .thenReturn(Optional.empty());
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.toCategoryDTO(category)).thenReturn(categoryDTO);
@@ -160,6 +163,10 @@ class CategoryServiceTest {
 
     @Test
     void testDeleteCategory() {
+        ProductRepository mockProductRepo = Mockito.mock(ProductRepository.class);
+        when(mockProductRepo.findByCategoryId(1L)).thenReturn(new ArrayList<>());
+        categoryService = new CategoryServiceImpl(categoryRepository, categoryMapper, mockProductRepo);
+
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
 
         categoryService.deleteCategory(1L);
@@ -199,7 +206,7 @@ class CategoryServiceTest {
 
     @Test
     void testCanCreateSameNameDifferentProductType() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductTypeName.DOCUMENT))
+        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.DOCUMENT))
                 .thenReturn(Optional.empty());
         when(categoryMapper.toCategory(any())).thenReturn(category);
         when(categoryRepository.save(category)).thenReturn(category);
@@ -207,7 +214,7 @@ class CategoryServiceTest {
 
         CategoryDTO dto = new CategoryDTO();
         dto.setName("Electronics");
-        dto.setProductType(ProductTypeName.DOCUMENT);
+        dto.setProductType(ProductType.DOCUMENT);
         dto.setIsActive(true);
 
         categoryService.createCategory(dto);
