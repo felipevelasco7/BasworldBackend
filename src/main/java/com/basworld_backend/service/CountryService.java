@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
+
 public interface CountryService {
     CountryDTO createCountry(CountryDTO dto);
     List<CountryDTO> getAllCountries();

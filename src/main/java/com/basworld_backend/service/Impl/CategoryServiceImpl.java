@@ -1,4 +1,4 @@
-package com.basworld_backend.service;
+package com.basworld_backend.service.Impl;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
@@ -6,6 +6,7 @@ import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.service.CategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
