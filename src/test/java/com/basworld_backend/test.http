@@ -1,0 +1,304 @@
+###
+### CATEGORIES - CRUD Operations
+###
+
+### Variables
+@host = http://localhost:8080
+@categoryId = 1
+@subcategoryId = 10
+
+###
+### CREATE CATEGORY - Success
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Duplicate (should fail with 409)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Different product type (should succeed)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "productType": "DOCUMENT",
+  "isActive": true
+}
+
+###
+### CREATE CATEGORY - Invalid (blank name, should fail with 400)
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+###
+### GET ALL CATEGORIES
+GET {{host}}/categories
+Content-Type: application/json
+
+###
+### GET CATEGORY BY ID
+GET {{host}}/categories/1
+Content-Type: application/json
+
+###
+### GET CATEGORY BY ID - Not found (should fail with 404)
+GET {{host}}/categories/999
+Content-Type: application/json
+
+###
+### GET CATEGORIES BY PRODUCT TYPE
+GET {{host}}/categories/filter/product-type?type=PHYSICAL
+Content-Type: application/json
+
+###
+### GET ACTIVE CATEGORIES
+GET {{host}}/categories/active
+Content-Type: application/json
+
+###
+### UPDATE CATEGORY
+PUT {{host}}/categories/1
+Content-Type: application/json
+
+{
+  "name": "Updated tires to doc",
+  "productType": "DOCUMENT",
+  "isActive": false
+}
+
+###
+### ACTIVATE CATEGORY
+PATCH {{host}}/categories/1/activate
+Content-Type: application/json
+
+###
+### DEACTIVATE CATEGORY
+PATCH {{host}}/categories/1/deactivate
+Content-Type: application/json
+
+###
+### DELETE CATEGORY
+DELETE {{host}}/categories/1
+Content-Type: application/json
+
+###
+### DELETE CATEGORY - Not found (should fail with 404)
+DELETE {{host}}/categories/999
+Content-Type: application/json
+
+###
+###
+### SUBCATEGORIES - CRUD Operations
+###
+
+###
+### CREATE SUBCATEGORY - Success
+POST {{host}}/categories/3/subcategories
+Content-Type: application/json
+
+{
+  "name": "Smartphones",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+### CREATE SUBCATEGORY - Category not found (should fail with 404)
+POST {{host}}/categories/999/subcategories
+Content-Type: application/json
+
+{
+  "name": "Smartphones",
+  "categoryId": 999,
+  "isActive": true
+}
+
+###
+### CREATE SUBCATEGORY - Duplicate (should fail with 409)
+POST {{host}}/categories/3/subcategories
+Content-Type: application/json
+
+{
+  "name": "Smartphones",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+### CREATE SUBCATEGORY - Invalid (blank name, should fail with 400)
+POST {{host}}/categories/1/subcategories
+Content-Type: application/json
+
+{
+  "name": "",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+### GET SUBCATEGORY BY ID
+GET {{host}}/categories/2/subcategories/1
+Content-Type: application/json
+
+###
+### GET SUBCATEGORY BY ID - Not found (should fail with 404)
+GET {{host}}/categories/1/subcategories/999
+Content-Type: application/json
+
+###
+### GET ALL SUBCATEGORIES BY CATEGORY ID
+GET {{host}}/categories/3/subcategories?categoryId=3
+Content-Type: application/json
+
+###
+### GET ACTIVE SUBCATEGORIES BY CATEGORY ID
+GET {{host}}/categories/3/subcategories/active?categoryId=3
+Content-Type: application/json
+
+###
+### UPDATE SUBCATEGORY
+PUT {{host}}/categories/3/subcategories/1
+Content-Type: application/json
+
+{
+  "name": "Updated Smartphones",
+  "categoryId": 1,
+  "isActive": false
+}
+
+###
+### ACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/3/subcategories/1/activate
+Content-Type: application/json
+
+###
+### DEACTIVATE SUBCATEGORY
+PATCH {{host}}/categories/3/subcategories/1/deactivate
+Content-Type: application/json
+
+###
+### DELETE SUBCATEGORY
+DELETE {{host}}/categories/1/subcategories/10
+Content-Type: application/json
+
+###
+### DELETE SUBCATEGORY - Not found (should fail with 404)
+DELETE {{host}}/categories/1/subcategories/999
+Content-Type: application/json
+
+###
+###
+### WORKFLOW TEST - Complete flow
+###
+
+### Step 1: Create a category
+POST {{host}}/categories
+Content-Type: application/json
+
+{
+  "name": "Furniture",
+  "productType": "PHYSICAL",
+  "isActive": true
+}
+
+### Step 1.2: Get categories
+GET {{host}}/categories
+Content-Type: application/json
+###
+
+### Step 2: Create subcategory under Furniture (assume categoryId = 1)
+POST {{host}}/categories/1/subcategories
+Content-Type: application/json
+
+{
+  "name": "Chairs",
+  "categoryId": 1,
+  "isActive": true
+}
+
+###
+
+### Step 2.2: Get categories
+GET {{host}}/categories
+Content-Type: application/json
+###
+
+### Step 3: Get all subcategories for Furniture
+GET {{host}}/categories/2/subcategories?categoryId=2
+Content-Type: application/json
+
+###
+### Step 4: Get only active subcategories
+GET {{host}}/categories/1/subcategories/active?categoryId=1
+Content-Type: application/json
+
+###
+### Step 5: Update subcategory  {{host}}/categories/{catID}/subcategories/{SubcatID}
+PUT {{host}}/categories/2/subcategories/7
+Content-Type: application/json
+
+{
+  "name": "changed parent category",
+  "categoryId": 3,
+  "isActive": true
+}
+
+###
+### Step 6: Deactivate subcategory
+PATCH {{host}}/categories/1/subcategories/1/deactivate
+Content-Type: application/json
+
+###
+### Step 7: Get active subcategories (should be empty now)
+GET {{host}}/categories/1/subcategories/active?categoryId=1
+Content-Type: application/json
+
+###
+### Step 8: Reactivate subcategory
+PATCH {{host}}/categories/1/subcategories/1/activate
+Content-Type: application/json
+
+###
+### Step 9: Deactivate category
+PATCH {{host}}/categories/2/deactivate
+Content-Type: application/json
+
+###
+### Step 10: Get category details
+GET {{host}}/categories/1
+Content-Type: application/json
+
+###
+### Step 11: Delete subcategory
+DELETE {{host}}/categories/1/subcategories/1
+Content-Type: application/json
+
+###
+### Step 12: Delete category
+DELETE {{host}}/categories/1
+Content-Type: application/json
+
+### Step 13: Get categories
+GET {{host}}/categories
+Content-Type: application/json
