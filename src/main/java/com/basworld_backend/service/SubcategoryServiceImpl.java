@@ -5,6 +5,7 @@ import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.Subcategory;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
+import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.SubcategoryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,13 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     private final SubcategoryRepository subcategoryRepository;
     private final CategoryRepository categoryRepository;
     private final SubcategoryMapper subcategoryMapper;
+    private final ProductRepository productRepository;
 
-    public SubcategoryServiceImpl(SubcategoryRepository subcategoryRepository, CategoryRepository categoryRepository,SubcategoryMapper subcategoryMapper) {
+    public SubcategoryServiceImpl(SubcategoryRepository subcategoryRepository, CategoryRepository categoryRepository, SubcategoryMapper subcategoryMapper, ProductRepository productRepository) {
         this.subcategoryRepository = subcategoryRepository;
         this.categoryRepository = categoryRepository;
         this.subcategoryMapper = subcategoryMapper;
+        this.productRepository = productRepository;
     }
 
     @Override
@@ -84,6 +87,12 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public void deleteSubcategory(Long id) {
         Subcategory subcategory = verifySubcategoryExists(id);
+        if (!productRepository.findBySubcategoryId(id).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete subcategory '" + subcategory.getName() + "': products are assigned to it. Remove them first."
+            );
+        }
         subcategoryRepository.delete(subcategory);
     }
 
