@@ -39,6 +39,9 @@ public class Depot {
     @Column(length = 2000)
     private String description;
 
+    @Column
+    private Boolean status;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
