@@ -1,14 +1,17 @@
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  BACKEND_IMAGE: felipevelasco753/basworld-backend-main
   GIT_DEPTH: "0"
-
 
 stages:
   - build
   - test
-
+  - push
+  - deploy
+  
 build:
   stage: build
   script:
@@ -19,3 +22,30 @@ test:
   stage: test
   script:
     - ./gradlew test
+
+push:
+  stage: push
+  script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
+    - docker buildx build --platform linux/amd64,linux/arm64 -t "$BACKEND_IMAGE:latest" -t "$BACKEND_IMAGE:p$CI_PIPELINE_IID" --push .
+    - echo "✅ Backend image pushed"
+  only:
+    - main
+    - docker
+
+deploy:
+  stage: deploy
+  script:
+    - echo "🚀 Deploying on VM..."
+    - cd /home/ubuntu
+    - docker compose -f docker-compose.main.yml --env-file .env pull
+    - docker compose -f docker-compose.main.yml --env-file .env up -d --remove-orphans
+    - docker image prune -f
+    - echo "✅ Deployment complete"
+  only:
+    - main
+  needs:
+    - push_backend_image
+
+
