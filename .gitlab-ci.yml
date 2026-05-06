@@ -46,6 +46,6 @@ deploy:
   only:
     - main
   needs:
-    - push_backend_image
+    - push
 
 
