@@ -1,7 +1,8 @@
 package com.basworld_backend.controller;
 
-import com.basworld_backend.entity.Depot;
-import com.basworld_backend.repository.DepotRepository;
+import com.basworld_backend.dto.DepotDTO;
+import com.basworld_backend.service.DepotService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,15 +11,35 @@ import java.util.List;
 @RestController
 @RequestMapping("/depots")
 public class DepotController {
+    private final DepotService service;
 
-    private final DepotRepository depotRepository;
+    public DepotController(DepotService service) {
+        this.service = service;
+    }
 
-    public DepotController(DepotRepository depotRepository) {
-        this.depotRepository = depotRepository;
+    @PostMapping("/create")
+    public ResponseEntity<DepotDTO> createDepot(@Valid @RequestBody DepotDTO dto) {
+        return ResponseEntity.ok(service.createDepot(dto));
     }
 
     @GetMapping
-    public ResponseEntity<List<Depot>> getAllDepots() {
-        return ResponseEntity.ok(depotRepository.findAll());
+    public ResponseEntity<List<DepotDTO>> getAllDepots() {
+        return ResponseEntity.ok(service.getAllDepots());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DepotDTO> getDepotById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getDepotById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DepotDTO> updateDepot(@PathVariable Long id, @Valid @RequestBody DepotDTO dto) {
+        return ResponseEntity.ok(service.updateDepot(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDepot(@PathVariable Long id) {
+        service.deleteDepot(id);
+        return ResponseEntity.noContent().build();
     }
 }

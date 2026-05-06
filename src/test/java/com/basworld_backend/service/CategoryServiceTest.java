@@ -6,6 +6,7 @@ import com.basworld_backend.entity.ProductType;
 import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
+import com.basworld_backend.service.Impl.CategoryServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
