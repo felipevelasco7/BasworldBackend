@@ -19,7 +19,7 @@ public class Subcategory {
     private String name;
 
     @Column(name = "is_active")
-    private boolean active;
+    private Boolean active;
 
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)

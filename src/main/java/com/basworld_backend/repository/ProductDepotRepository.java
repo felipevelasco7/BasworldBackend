@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProductDepotRepository extends JpaRepository<ProductDepot, ProductDepotId> {
     List<ProductDepot> findById_DepotId(Long depotId);
     List<ProductDepot> findById_ProductId(Long productId);
-}
+    Optional<ProductDepot> findById_ProductIdAndId_DepotId(Long productId, Long depotId);}
+

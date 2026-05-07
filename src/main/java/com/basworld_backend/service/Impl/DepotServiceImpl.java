@@ -1,4 +1,4 @@
-package com.basworld_backend.service;
+package com.basworld_backend.service.Impl;
 
 import com.basworld_backend.dto.DepotDTO;
 import com.basworld_backend.entity.Country;
@@ -7,6 +7,7 @@ import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.mapper.DepotMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
+import com.basworld_backend.service.DepotService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.http.HttpStatus;

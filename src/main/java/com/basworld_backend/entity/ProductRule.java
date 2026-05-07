@@ -25,5 +25,5 @@ public class ProductRule {
     private LogicalOperator logicalOperator;
 
     @Column(name = "is_active")
-    private boolean active;
+    private Boolean active;
 }

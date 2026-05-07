@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "product_depots")
 @Getter @Setter
@@ -27,16 +29,17 @@ public class ProductDepot {
     private Depot depot;
 
     @Column(name = "is_available")
-    private boolean available;
+    private Boolean available;
 
-    private Integer stockQuantity;
+    @Column (name = "stock_quantity")
+    private Long stockQuantity;
 
     @Enumerated(EnumType.STRING)
     private OfferingMode offeringMode;
 
     @Column
-    private Long cost;
+    private BigDecimal cost;
 
     @Column
-    private Long price;
+    private BigDecimal price;
 }
