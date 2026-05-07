@@ -2,8 +2,12 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CountryDTO;
 import com.basworld_backend.entity.Country;
+import com.basworld_backend.entity.Depot;
+import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.mapper.CountryMapper;
 import com.basworld_backend.repository.CountryRepository;
+import com.basworld_backend.repository.DepotRepository;
+import com.basworld_backend.repository.ProductDepotRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +21,14 @@ public class CountryServiceImpl implements CountryService {
 
     private final CountryRepository repo;
     private final CountryMapper mapper;
+    private final DepotRepository depotRepository;
+    private final ProductDepotRepository productDepotRepository;
 
-    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper) {
+    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository) {
         this.repo = repo;
         this.mapper = mapper;
+        this.depotRepository = depotRepository;
+        this.productDepotRepository = productDepotRepository;
     }
 
     @Override
@@ -54,6 +62,22 @@ public class CountryServiceImpl implements CountryService {
     @Override
     public void deleteCountry(Long id) {
         Country country = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Country not found"));
+        
+        // Check if any depots in this country have products in stock
+        List<Depot> depots = depotRepository.findByCountryId(id);
+        for (Depot depot : depots) {
+            List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(depot.getId());
+            for (ProductDepot pd : productDepots) {
+                if (pd.getStockQuantity() != null && pd.getStockQuantity() > 0) {
+                    throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Cannot delete country: products are still in stock at its depots"
+                    );
+                }
+            }
+        }
+        
+        // If no products in stock, proceed with deletion (cascade will handle depot and ProductDepot removal)
         repo.delete(country);
     }
 }

@@ -22,6 +22,8 @@ public class DepotDTO {
 
     private String location;
 
+    private String address;
+
     private String description;
 
     @NotNull(message = "Country is required")
@@ -29,4 +31,6 @@ public class DepotDTO {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    private boolean active;
 }
