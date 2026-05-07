@@ -11,7 +11,7 @@ using the buildx command to build for both platforms (replace felipevelasco753 w
 docker buildx build \
 --platform linux/amd64,linux/arm64 \
 --build-arg NEXT_PUBLIC_API_URL=http://145.220.72.102:8080 \
--t felipevelasco753/basworld-frontend-ip:latest \
+-t felipevelasco753/basworld-frontend-main:latest \
 --push .
 ```
 
