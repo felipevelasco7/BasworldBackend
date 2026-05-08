@@ -2,8 +2,6 @@ package com.basworld_backend.service;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
-import com.basworld_backend.entity.ProductType;
-import com.basworld_backend.entity.enums.ProductTypeName;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.service.Impl.CategoryServiceImpl;

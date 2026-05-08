@@ -64,21 +64,17 @@ public class CountryServiceImpl implements CountryService {
     public void deleteCountry(Long id) {
         Country country = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Country not found"));
         
-        // Check if any depots in this country have products in stock
         List<Depot> depots = depotRepository.findByCountryId(id);
         for (Depot depot : depots) {
             List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(depot.getId());
-            for (ProductDepot pd : productDepots) {
-                if (pd.getStockQuantity() != null && pd.getStockQuantity() > 0) {
-                    throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Cannot delete country: products are still in stock at its depots"
-                    );
-                }
+            if (!productDepots.isEmpty()) {
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete country: products are still assigned to its depots"
+                );
             }
         }
-        
-        // If no products in stock, proceed with deletion (cascade will handle depot and ProductDepot removal)
+
         repo.delete(country);
     }
 }

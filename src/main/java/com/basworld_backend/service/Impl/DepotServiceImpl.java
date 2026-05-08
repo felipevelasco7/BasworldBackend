@@ -60,6 +60,7 @@ public class DepotServiceImpl implements DepotService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
         existing.setName(depotDTO.getName());
         existing.setLocation(depotDTO.getLocation());
+        existing.setAddress(depotDTO.getAddress());
         existing.setDescription(depotDTO.getDescription());
         existing.setActive(depotDTO.isActive());
         if (depotDTO.getCountryId() != null) {
@@ -74,17 +75,14 @@ public class DepotServiceImpl implements DepotService {
         Depot depot = depotRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
         
-        // Check if any products in this depot have stock
         List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(id);
-        for (ProductDepot pd : productDepots) {
-            if (pd.getStockQuantity() != null && pd.getStockQuantity() > 0) {
-                throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete depot: products are still in stock"
-                );
-            }
+        if (!productDepots.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cannot delete depot: products are still assigned to this depot"
+            );
         }
-        
+
         depotRepository.delete(depot);
     }
 
