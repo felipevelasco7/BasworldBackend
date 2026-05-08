@@ -26,4 +26,5 @@ public class ProductRule {
 
     @Column(name = "is_active")
     private Boolean active;
+
 }

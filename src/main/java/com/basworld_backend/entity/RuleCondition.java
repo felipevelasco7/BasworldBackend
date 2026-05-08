@@ -11,6 +11,7 @@ import lombok.Setter;
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class RuleCondition {
+    //TODO: Hardcode this area to resemble the current format
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

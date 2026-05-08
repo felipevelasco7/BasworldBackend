@@ -42,4 +42,7 @@ public class Product {
     @ManyToOne
     @JoinColumn(name = "subcategory_id")
     private Subcategory subcategory;
+
+    @Column
+    private String Brand;
 }
