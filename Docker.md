@@ -118,31 +118,25 @@ for the tests to run
 
 ## CI/CD deploy fix (summary)
 
-### CI/CD push fix (private registry)
-Pushing to Docker Hub kept failing (rate limits / auth), so we switched to a private registry on the VM.
-Login and push (example):
-```
-docker login 145.220.72.102:5000
-docker build -t 145.220.72.102:5000/basworld-backend-main:latest .
-docker push 145.220.72.102:5000/basworld-backend-main:latest
-```
+### 1) SSH deploy failing (libcrypto / invalid key)
 
-1) SSH deploy failing (libcrypto / invalid key)
-The GitLab file variable for the private key was getting corrupted (truncated). Fix:
-- Store the SSH key as base64 in GitLab (`SSH_PRIVATE_KEY_B64`).
-- Decode it in the deploy job and `chmod 600` before `ssh`.
-- Use `docker compose down` before `up` to avoid name conflicts.
+The GitLab file variable for the private key was being corrupted. Fix:
+
+Store the SSH key as base64 in GitLab (SSH_PRIVATE_KEY_B64).
+Decode it in the deploy job and chmod 600 before ssh.
+Use docker compose down before up to avoid container name conflicts.
 
 Debug commands we used:
 - `wc -c ~/.ssh/deploy_key`
 - `ssh-keygen -lf ~/.ssh/deploy_key`
 
 
-2) Docker Hub push failures
-Pushing to Docker Hub failed (rate limits / auth), so we switched to a private registry on the VM.
-Frontend and backend now push to `145.220.72.102:5000` and the VM pulls from there.
+### 2) Docker Hub push failures
 
-Commands used:
+Pushing to Docker Hub failed (rate limits / auth), so we switched to a private registry on the VM.
+
+Frontend and backend now push to 145.220.72.102:5000 and the VM pulls from there.
+
 ```
 docker login 145.220.72.102:5000
 docker build -t 145.220.72.102:5000/basworld-frontend:latest .
@@ -150,15 +144,20 @@ docker push 145.220.72.102:5000/basworld-frontend:latest
 
 docker build -t 145.220.72.102:5000/basworld-backend-main:latest .
 docker push 145.220.72.102:5000/basworld-backend-main:latest
+```
 
-#to runthe private registry:
+### 3) Private registry setup
+Run on the VM:
+
+```sudo mkdir -p /opt/registry-data
 
 sudo docker run -d \
   --restart=always \
   --name registry \
   -p 5000:5000 \
+  -v /opt/registry-data:/var/lib/registry \
   registry:2
-```
+  ```
 
 
 ### and this is the updated compose file in the VM:
@@ -215,3 +214,34 @@ services:
 volumes:
   db_data:
   ```
+
+
+### 4) Base images (registry install + check)
+
+The VM could not pull from Docker Hub (TLS interception), so we installed the base images manually via docker save/docker load
+
+offline load to the VM:
+On a machine with Docker Hub access
+
+```
+docker pull gradle:8.7-jdk21
+docker pull eclipse-temurin:21-jre-alpine
+docker save -o gradle_8.7-jdk21.tar gradle:8.7-jdk21
+docker save -o temurin_21-jre-alpine.tar eclipse-temurin:21-jre-alpine
+
+```
+
+Copy to VM
+```
+scp gradle_8.7-jdk21.tar temurin_21-jre-alpine.tar ubuntu@145.220.72.102:/tmp/
+```
+On the VM (move to home so it is easy to load):
+
+`sudo mv /tmp/gradle_8.7-jdk21.tar /tmp/temur
+`
+
+On the VM
+```
+docker load -i /tmp/gradle_8.7-jdk21.tar
+docker load -i /tmp/temurin_21-jre-alpine.tar
+```
