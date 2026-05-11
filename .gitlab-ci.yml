@@ -1,23 +1,25 @@
-
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: ""
-  BACKEND_IMAGE: felipevelasco753/basworld-backend-main
+  PRIVATE_REGISTRY: "145.220.72.102:5000"
+  BACKEND_IMAGE: "145.220.72.102:5000/basworld-backend-main"
   GIT_DEPTH: "0"
+  DEPLOY_HOST: "145.220.72.102"
+  DEPLOY_USER: "ubuntu"
+  COMPOSE_PATH: "/home/ubuntu/docker-compose.local.yml"
 
 stages:
   - build
   - test
   - push
   - deploy
-  
+
 build:
   stage: build
   script:
     - ./gradlew assemble
 
-  
 test:
   stage: test
   script:
@@ -26,10 +28,10 @@ test:
 push:
   stage: push
   script:
-    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-    - docker buildx create --use --name basworld-builder || docker buildx use basworld-builder
-    - docker buildx build --platform linux/amd64,linux/arm64 -t "$BACKEND_IMAGE:latest" -t "$BACKEND_IMAGE:p$CI_PIPELINE_IID" --push .
-    - echo "✅ Backend image pushed"
+    - docker build -t "$BACKEND_IMAGE:latest" -t "$BACKEND_IMAGE:p$CI_PIPELINE_IID" .
+    - docker push "$BACKEND_IMAGE:latest"
+    - docker push "$BACKEND_IMAGE:p$CI_PIPELINE_IID"
+    - echo "✅ Backend image pushed to private registry"
   only:
     - main
     - docker
@@ -37,15 +39,18 @@ push:
 deploy:
   stage: deploy
   script:
-    - echo "🚀 Deploying on VM..."
-    - cd /home/ubuntu
-    - docker compose -f docker-compose.main.yml --env-file .env pull
-    - docker compose -f docker-compose.main.yml --env-file .env up -d --remove-orphans
-    - docker image prune -f
-    - echo "✅ Deployment complete"
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/deploy_key
+    - chmod 600 ~/.ssh/deploy_key
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+    - |
+      ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" <<EOF
+        set -euo pipefail
+        docker compose -f "$COMPOSE_PATH" pull
+        docker compose -f "$COMPOSE_PATH" down
+        docker compose -f "$COMPOSE_PATH" up -d --remove-orphans
+        docker image prune -f
+      EOF
+    - echo "✅ Deployed"
   only:
     - main
-  needs:
-    - push
-
-

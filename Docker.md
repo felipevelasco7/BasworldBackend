@@ -105,3 +105,113 @@ I also had to create application-dev.properties and application-test.properties 
 I added the annotation @ActiveProfiles("test") to the class BasWorldBackendApplicationTests 
 and in the compose #activate the dev profile
 SPRING_PROFILES_ACTIVE: dev
+
+for the frontend i had to install:
+```
+# On BasWorld VM (145.220.72.102)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+sudo npm install -g pnpm
+```
+for the tests to run
+
+
+## CI/CD deploy fix (summary)
+
+### CI/CD push fix (private registry)
+Pushing to Docker Hub kept failing (rate limits / auth), so we switched to a private registry on the VM.
+Login and push (example):
+```
+docker login 145.220.72.102:5000
+docker build -t 145.220.72.102:5000/basworld-backend-main:latest .
+docker push 145.220.72.102:5000/basworld-backend-main:latest
+```
+
+1) SSH deploy failing (libcrypto / invalid key)
+The GitLab file variable for the private key was getting corrupted (truncated). Fix:
+- Store the SSH key as base64 in GitLab (`SSH_PRIVATE_KEY_B64`).
+- Decode it in the deploy job and `chmod 600` before `ssh`.
+- Use `docker compose down` before `up` to avoid name conflicts.
+
+Debug commands we used:
+- `wc -c ~/.ssh/deploy_key`
+- `ssh-keygen -lf ~/.ssh/deploy_key`
+
+
+2) Docker Hub push failures
+Pushing to Docker Hub failed (rate limits / auth), so we switched to a private registry on the VM.
+Frontend and backend now push to `145.220.72.102:5000` and the VM pulls from there.
+
+Commands used:
+```
+docker login 145.220.72.102:5000
+docker build -t 145.220.72.102:5000/basworld-frontend:latest .
+docker push 145.220.72.102:5000/basworld-frontend:latest
+
+docker build -t 145.220.72.102:5000/basworld-backend-main:latest .
+docker push 145.220.72.102:5000/basworld-backend-main:latest
+
+#to runthe private registry:
+
+sudo docker run -d \
+  --restart=always \
+  --name registry \
+  -p 5000:5000 \
+  registry:2
+```
+
+
+### and this is the updated compose file in the VM:
+```
+version: "3.9"
+services:
+  backend:
+    image: 145.220.72.102:5000/basworld-backend-main:latest
+    container_name: springboot-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/app_db
+      SPRING_DATASOURCE_USERNAME: app_user_EXAMPLE
+      SPRING_DATASOURCE_PASSWORD: app_password_EXAMPLE
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  frontend:
+    image: 145.220.72.102:5000/basworld-frontend:latest
+    container_name: nextjs-app
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://145.220.72.102:8080
+    depends_on:
+      backend:
+        condition: service_healthy
+  db:
+    image: 145.220.72.102:5000/mysql:8
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: app_db
+      MYSQL_USER: app_user_EXAMPLE
+      MYSQL_PASSWORD: app_password_EXAMPLE
+      MYSQL_ROOT_PASSWORD: rootpassword_EXAPMLE
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  db_data:
+  ```
