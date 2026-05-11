@@ -1,12 +1,12 @@
 ### Create product (no status → should default to DRAFT)
-POST http://145.220.72.102:8080/products/create
+POST http://127.0.0.1:8080/products/create
 Content-Type: application/json
 
 {
-  "name": "more tires",
-  "productType": "PHYSICAL"
+  "name": "Tires",
+  "productType": "PHYSICAL",
+  "categoryId": 1
 }
 
-### Get product (no status → should default to DRAFT)
-GET http://145.220.72.102:8080/products
-
+### Create product (no status → should default to DRAFT)
+GET http://127.0.0.1:8080/products

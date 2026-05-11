@@ -1,9 +1,7 @@
 ###
 ### VARIABLES
 ###
-### @host = http://localhost:8080
-@host = http://145.220.72.102:8080
-
+@host = http://localhost:8080
 
 ###
 ### ========================================
@@ -226,8 +224,8 @@ Content-Type: application/json
   "description": "Latest Apple smartphone with A17 Pro chip",
   "status": "ACTIVE",
   "productTypeId": 1,
-  "categoryId": 1,
-  "subcategoryId": 1
+  "categoryId": 2,
+  "subcategoryId": 2
 }
 
 ###
