@@ -34,6 +34,9 @@ public class CountryServiceImpl implements CountryService {
 
     @Override
     public CountryDTO createCountry(CountryDTO dto) {
+        repo.findByCode(dto.getCode()).ifPresent(country -> {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Country code already exists");
+        });
         Country saved = repo.save(mapper.toEntity(dto));
         return mapper.toDto(saved);
     }
@@ -54,6 +57,11 @@ public class CountryServiceImpl implements CountryService {
     @Override
     public CountryDTO updateCountry(Long id, CountryDTO dto) {
         Country existing = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Country not found"));
+        repo.findByCode(dto.getCode())
+                .filter(country -> !country.getId().equals(id))
+                .ifPresent(country -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Country code already exists");
+                });
         existing.setName(dto.getName());
         existing.setCode(dto.getCode());
         existing.setCurrency(dto.getCurrency());
