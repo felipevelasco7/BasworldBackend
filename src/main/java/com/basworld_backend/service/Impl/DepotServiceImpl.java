@@ -3,8 +3,10 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.DepotDTO;
 import com.basworld_backend.entity.Country;
 import com.basworld_backend.entity.Depot;
+import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.mapper.DepotMapper;
 import com.basworld_backend.repository.DepotRepository;
+import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.service.DepotService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -20,13 +22,15 @@ import java.util.List;
 public class DepotServiceImpl implements DepotService {
     private final DepotRepository depotRepository;
     private final DepotMapper depotMapper;
+    private final ProductDepotRepository productDepotRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
 
-    public DepotServiceImpl(DepotRepository repo, DepotMapper mapper) {
+    public DepotServiceImpl(DepotRepository repo, DepotMapper mapper, ProductDepotRepository productDepotRepository) {
         this.depotRepository = repo;
         this.depotMapper = mapper;
+        this.productDepotRepository = productDepotRepository;
     }
 
     @Override
@@ -56,7 +60,9 @@ public class DepotServiceImpl implements DepotService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
         existing.setName(depotDTO.getName());
         existing.setLocation(depotDTO.getLocation());
+        existing.setAddress(depotDTO.getAddress());
         existing.setDescription(depotDTO.getDescription());
+        existing.setActive(depotDTO.isActive());
         if (depotDTO.getCountryId() != null) {
             existing.setCountry(resolveCountry(depotDTO.getCountryId()));
         }
@@ -68,6 +74,15 @@ public class DepotServiceImpl implements DepotService {
     public void deleteDepot(Long id) {
         Depot depot = depotRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
+        
+        List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(id);
+        if (!productDepots.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cannot delete depot: products are still assigned to this depot"
+            );
+        }
+
         depotRepository.delete(depot);
     }
 

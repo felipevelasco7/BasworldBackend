@@ -36,6 +36,9 @@ public class Depot {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<ProductDepot> productDepots = new ArrayList<>();
 
+    @Column
+    private String address;
+
     @Column(length = 2000)
     private String description;
 
@@ -48,4 +51,7 @@ public class Depot {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @Column(name = "is_active")
+    private boolean active;
 }
