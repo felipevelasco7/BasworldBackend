@@ -1,6 +1,8 @@
 package com.basworld_backend.controller;
 
+import com.basworld_backend.dto.StatusUpdateDTO;
 import com.basworld_backend.dto.SubcategoryDTO;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.service.SubcategoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +36,7 @@ class SubcategoryControllerTest {
         subcategoryDTO.setName("Smartphones");
         subcategoryDTO.setCategoryId(1L);
         subcategoryDTO.setCategoryName("Electronics");
-        subcategoryDTO.setIsActive(true);
+        subcategoryDTO.setStatus(Status.ACTIVE);
     }
 
     @Test
@@ -121,7 +123,7 @@ class SubcategoryControllerTest {
         updateDTO.setName("Updated");
         updateDTO.setCategoryId(1L);
         updateDTO.setCategoryName("Electronics");
-        updateDTO.setIsActive(false);
+        updateDTO.setStatus(Status.ARCHIVED);
 
         when(subcategoryService.updateSubcategory(10L, updateDTO)).thenReturn(updateDTO);
 
@@ -149,16 +151,16 @@ class SubcategoryControllerTest {
     }
 
     @Test
-    void testActivateSubcategory() {
-        var response = subcategoryController.activateSubcategory(10L);
+    void testUpdateSubcategoryStatus() {
+        StatusUpdateDTO statusUpdateDTO = new StatusUpdateDTO();
+        statusUpdateDTO.setStatus(Status.ACTIVE);
+
+        var response = subcategoryController.updateSubcategoryStatus(10L, statusUpdateDTO);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        verify(subcategoryService).updateSubcategoryStatus(10L, Status.ACTIVE);
     }
 
-    @Test
-    void testDeactivateSubcategory() {
-        var response = subcategoryController.deactivateSubcategory(10L);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-    }
 }

@@ -55,13 +55,6 @@ public class ProductDepotServiceImpl implements ProductDepotService {
             );
         }
 
-        if (filter.getOfferingMode() != null) {
-            productDepots.removeIf(productDepot ->
-                    productDepot.getOfferingMode() == null ||
-                            !productDepot.getOfferingMode().equals(filter.getOfferingMode())
-            );
-        }
-
         List<ProductAvailabilityDTO> result = new ArrayList<>();
 
         for (ProductDepot productDepot : productDepots) {
@@ -113,7 +106,6 @@ public class ProductDepotServiceImpl implements ProductDepotService {
 
         productDepotFoundEntity.setAvailable(dto.getAvailable());
         productDepotFoundEntity.setStockQuantity(dto.getStockQuantity());
-        productDepotFoundEntity.setOfferingMode(dto.getOfferingMode());
         productDepotFoundEntity.setCost(dto.getCost());
         productDepotFoundEntity.setPrice(dto.getPrice());
 
@@ -147,7 +139,6 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         productDepot.setDepot(depot);
         productDepot.setAvailable(dto.getAvailable());
         productDepot.setStockQuantity(dto.getStockQuantity());
-        productDepot.setOfferingMode(dto.getOfferingMode());
         productDepot.setCost(dto.getCost());
         productDepot.setPrice(dto.getPrice());
         return productDepot;
@@ -166,7 +157,6 @@ public class ProductDepotServiceImpl implements ProductDepotService {
 
         dto.setStockQuantity(productDepot.getStockQuantity());
         dto.setAvailable(productDepot.getAvailable());
-        dto.setOfferingMode(productDepot.getOfferingMode().name());
         dto.setPrice(productDepot.getPrice());
         dto.setCost(productDepot.getCost());
         return dto;

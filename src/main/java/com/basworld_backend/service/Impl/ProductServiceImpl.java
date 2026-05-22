@@ -5,7 +5,7 @@ import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.Subcategory;
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
@@ -42,7 +42,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = new Product();
         product.setName(productDTO.getName());
         product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : ProductStatus.DRAFT);
+        product.setStatus(productDTO.getStatus() != null ? productDTO.getStatus() : Status.DRAFT);
         product.setProductType(productDTO.getProductType());
         product.setCategory(category);
         product.setSubcategory(subcategory);

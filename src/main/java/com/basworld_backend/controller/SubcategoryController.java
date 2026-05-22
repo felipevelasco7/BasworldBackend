@@ -1,5 +1,6 @@
 package com.basworld_backend.controller;
 
+import com.basworld_backend.dto.StatusUpdateDTO;
 import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.service.SubcategoryService;
 import jakarta.validation.Valid;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/categories/{categoryId}/subcategories")
+@RequestMapping("/api/categories/{categoryId}/subcategories")
 public class SubcategoryController {
 
     private final SubcategoryService subcategoryService;
@@ -61,15 +62,9 @@ public class SubcategoryController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}/activate")
-    public ResponseEntity<Void> activateSubcategory(@PathVariable Long id) {
-        subcategoryService.activateSubcategory(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/{id}/deactivate")
-    public ResponseEntity<Void> deactivateSubcategory(@PathVariable Long id) {
-        subcategoryService.deactivateSubcategory(id);
+    @PatchMapping("/{id}")
+    public ResponseEntity<Void> updateSubcategoryStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateDTO statusUpdateDTO) {
+        subcategoryService.updateSubcategoryStatus(id, statusUpdateDTO.getStatus());
         return ResponseEntity.noContent().build();
     }
 }

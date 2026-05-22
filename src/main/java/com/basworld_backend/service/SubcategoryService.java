@@ -1,7 +1,7 @@
 package com.basworld_backend.service;
 
 import com.basworld_backend.dto.SubcategoryDTO;
-import org.springframework.stereotype.Service;
+import com.basworld_backend.entity.enums.Status;
 
 import java.util.List;
 
@@ -18,7 +18,5 @@ public interface SubcategoryService {
 
     void deleteSubcategory(Long id);
 
-    void activateSubcategory(Long id);
-
-    void deactivateSubcategory(Long id);
+    void updateSubcategoryStatus(Long id, Status status);
 }

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/product-depots")
+@RequestMapping("/api/product-depots")
 public class ProductDepotController {
 
     private final ProductDepotService productDepotService;

@@ -2,7 +2,7 @@ package com.basworld_backend.config;
 
 import com.basworld_backend.entity.*;
 import com.basworld_backend.entity.enums.OfferingMode;
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
@@ -82,7 +82,7 @@ public class DataLoader implements CommandLineRunner {
     private void saveCategory(String name, ProductType productType) {
         Category category = new Category();
         category.setName(name);
-        category.setActive(true);
+        category.setStatus(Status.ACTIVE);
         category.setProductType(productType);
         categoryRepository.save(category);
     }
@@ -125,7 +125,7 @@ public class DataLoader implements CommandLineRunner {
             Subcategory sub = new Subcategory();
             sub.setName((String) e[0]);
             sub.setCategory(category);
-            sub.setActive((Boolean) e[2]);
+            sub.setStatus(Status.ACTIVE);
             subcategoryRepository.save(sub);
         }
     }
@@ -163,14 +163,14 @@ public class DataLoader implements CommandLineRunner {
 
         // name, description, status, productType, category name, subcategory name
         Object[][] products = {
-                {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
-                {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
-                {"Alloy Rim Set 22.5\"",   "Lightweight alloy rims for trailers.",  ProductStatus.ACTIVE, ProductType.PHYSICAL, "Rims",        "Alloy Rims"},
-                {"Annual Maintenance",     "Full vehicle maintenance package.",      ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Oil & Fluids"},
-                {"Brake Service",         "Full brake inspection and replacement.", ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Brake Service"},
-                {"Road Inspection",       "Roadworthiness inspection service.",     ProductStatus.DRAFT,  ProductType.SERVICE,  "Inspection",  "Annual Check"},
-                {"Fleet Insurance Policy","Comprehensive fleet insurance.",          ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Comprehensive"},
-                {"Third-Party Policy",    "Basic third-party liability insurance.", ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Third-Party"},
+                {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Alloy Rim Set 22.5\"",   "Lightweight alloy rims for trailers.",  Status.ACTIVE, ProductType.PHYSICAL, "Rims",        "Alloy Rims"},
+                {"Annual Maintenance",     "Full vehicle maintenance package.",      Status.ACTIVE, ProductType.SERVICE,  "Maintenance", "Oil & Fluids"},
+                {"Brake Service",         "Full brake inspection and replacement.", Status.ACTIVE, ProductType.SERVICE,  "Maintenance", "Brake Service"},
+                {"Road Inspection",       "Roadworthiness inspection service.",     Status.DRAFT,  ProductType.SERVICE,  "Inspection",  "Annual Check"},
+                {"Fleet Insurance Policy","Comprehensive fleet insurance.",          Status.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Comprehensive"},
+                {"Third-Party Policy",    "Basic third-party liability insurance.", Status.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Third-Party"},
         };
 
         for (Object[] p : products) {
@@ -188,7 +188,7 @@ public class DataLoader implements CommandLineRunner {
             Product product = new Product();
             product.setName((String) p[0]);
             product.setDescription((String) p[1]);
-            product.setStatus((ProductStatus) p[2]);
+            product.setStatus((Status) p[2]);
             product.setProductType((ProductType) p[3]);
             product.setCategory(category);
             product.setSubcategory(subcategory);
@@ -242,7 +242,6 @@ public class DataLoader implements CommandLineRunner {
             pd.setDepot(depot);
             pd.setAvailable((Boolean) e[2]);
             pd.setStockQuantity((Long) e[3]);
-            pd.setOfferingMode((OfferingMode) e[4]);
             pd.setCost(BigDecimal.valueOf((Double) e[5]));
             pd.setPrice(BigDecimal.valueOf((Double) e[6]));
 

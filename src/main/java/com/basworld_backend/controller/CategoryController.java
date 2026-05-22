@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/categories")
+@RequestMapping("/api/categories")
 public class CategoryController {
     private final CategoryService categoryService;
 
@@ -39,7 +39,7 @@ public class CategoryController {
     /**
      * GET /categories/filter/product-type?type=PHYSICAL - Get categories by product type
      */
-    @GetMapping("/filter/product-type")
+    @GetMapping("/filter/product-types")
     public ResponseEntity<List<CategoryDTO>> getCategoriesByProductType(@RequestParam ProductType type) {
         List<CategoryDTO> categories = categoryService.getCategoriesByProductType(type);
         return ResponseEntity.ok(categories);

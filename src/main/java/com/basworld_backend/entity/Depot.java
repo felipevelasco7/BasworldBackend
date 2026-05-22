@@ -1,5 +1,6 @@
 package com.basworld_backend.entity;
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -42,9 +43,6 @@ public class Depot {
     @Column(length = 2000)
     private String description;
 
-    @Column
-    private Boolean status;
-
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -52,6 +50,6 @@ public class Depot {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    @Column(name = "is_active")
-    private boolean active;
+    @Enumerated(EnumType.STRING)
+    private Status status;
 }

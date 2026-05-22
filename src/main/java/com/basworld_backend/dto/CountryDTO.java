@@ -1,5 +1,6 @@
 package com.basworld_backend.dto;
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,4 +21,6 @@ public class CountryDTO {
     private String code;
 
     private String currency;
+
+    private Status status;
 }

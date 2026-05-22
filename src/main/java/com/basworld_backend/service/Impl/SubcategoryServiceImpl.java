@@ -3,6 +3,7 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.Subcategory;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
@@ -75,7 +76,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
         }
 
         subcategory.setName(subcategoryDTO.getName());
-        subcategory.setActive(subcategoryDTO.getIsActive());
+        subcategory.setStatus(subcategoryDTO.getStatus());
         
         if (categoryChanged) {
             subcategory.setCategory(newCategory);
@@ -98,16 +99,12 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     }
 
     @Override
-    public void activateSubcategory(Long id) {
-        Subcategory subcategory = verifySubcategoryExists(id);
-        subcategory.setActive(true);
-        subcategoryRepository.save(subcategory);
-    }
+    public void updateSubcategoryStatus(Long id, Status status) {
 
-    @Override
-    public void deactivateSubcategory(Long id) {
         Subcategory subcategory = verifySubcategoryExists(id);
-        subcategory.setActive(false);
+
+        subcategory.setStatus(status);
+
         subcategoryRepository.save(subcategory);
     }
 

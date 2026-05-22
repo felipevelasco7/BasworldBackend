@@ -3,7 +3,7 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.ProductDTO;
 import com.basworld_backend.dto.ProductFilterDTO;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -27,7 +27,7 @@ public class ProductController {
         this.filterOptionsService = filterOptionsService;
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
         return ResponseEntity.ok(productService.createProduct(productDTO));
 
@@ -47,7 +47,7 @@ public class ProductController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Long subcategoryId,
             @RequestParam(required = false) ProductType productType,
-            @RequestParam(required = false) ProductStatus status) {
+            @RequestParam(required = false) Status status) {
 
         ProductFilterDTO filterDTO = new ProductFilterDTO();
         filterDTO.setName(name);
@@ -61,7 +61,7 @@ public class ProductController {
     @GetMapping("/filter")
     public ResponseEntity<List<ProductDTO>> getProductsFiltered(
             @RequestParam(required = false) ProductType productType,
-            @RequestParam(required = false) ProductStatus status
+            @RequestParam(required = false) Status status
     ) {
         ProductFilterDTO filter = new ProductFilterDTO();
         filter.setProductType(productType);

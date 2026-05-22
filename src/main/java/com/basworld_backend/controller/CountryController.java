@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/countries")
+@RequestMapping("/api/countries")
 public class CountryController {
 
     private final CountryService service;
@@ -18,7 +18,7 @@ public class CountryController {
         this.service = service;
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<CountryDTO> createCountry(@Valid @RequestBody CountryDTO dto) {
         return ResponseEntity.ok(service.createCountry(dto));
     }

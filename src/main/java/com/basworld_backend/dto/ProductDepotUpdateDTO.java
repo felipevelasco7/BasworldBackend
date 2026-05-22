@@ -20,7 +20,7 @@ public class ProductDepotUpdateDTO {
     @Min(0)
     private Long stockQuantity;
 
-    private OfferingMode offeringMode;
+    private OfferingMode offeringMode; //needs to come from productRule
 
     @Min(0)
     private BigDecimal cost;
