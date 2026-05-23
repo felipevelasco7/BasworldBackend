@@ -108,6 +108,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
 
         productDepotFoundEntity.setAvailable(dto.getAvailable());
         productDepotFoundEntity.setStockQuantity(dto.getStockQuantity());
+        productDepotFoundEntity.setStatus(dto.getStatus());
         productDepotFoundEntity.setCost(dto.getCost());
         productDepotFoundEntity.setPrice(dto.getPrice());
 
@@ -141,6 +142,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         productDepot.setDepot(depot);
         productDepot.setAvailable(dto.getAvailable());
         productDepot.setStockQuantity(dto.getStockQuantity());
+        productDepot.setStatus(dto.getStatus());
         productDepot.setCost(dto.getCost());
         productDepot.setPrice(dto.getPrice());
         return productDepot;
@@ -159,6 +161,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
 
         dto.setStockQuantity(productDepot.getStockQuantity());
         dto.setAvailable(productDepot.getAvailable());
+        dto.setStatus(productDepot.getStatus() != null ? productDepot.getStatus().name() : null);
         dto.setPrice(productDepot.getPrice());
         dto.setCost(productDepot.getCost());
         return dto;

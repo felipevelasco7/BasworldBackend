@@ -1,6 +1,7 @@
 package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.OfferingMode;
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,6 +20,8 @@ public class ProductDepotUpdateDTO {
 
     @Min(0)
     private Long stockQuantity;
+
+    private Status status;
 
     private OfferingMode offeringMode; //needs to come from productRule
 

@@ -14,6 +14,7 @@ public class CountryMapper {
         dto.setName(c.getName());
         dto.setCode(c.getCode());
         dto.setCurrency(c.getCurrency());
+        dto.setStatus(c.getStatus());
         return dto;
     }
 
@@ -24,6 +25,7 @@ public class CountryMapper {
         c.setName(dto.getName());
         c.setCode(dto.getCode());
         c.setCurrency(dto.getCurrency());
+        c.setStatus(dto.getStatus());
         return c;
     }
 }
