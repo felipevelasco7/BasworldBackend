@@ -61,15 +61,6 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductDTO> getAllProducts() {
-        List<ProductDTO> products = new ArrayList<>();
-        for (Product product : productRepository.findAll()) {
-            products.add(productMapper.toProductDTO(product));
-        }
-        return products;
-    }
-
-    @Override
     public void deleteProduct(Long id) {
         Product product = verifyProductExists(id);
         productRepository.delete(product);
@@ -95,28 +86,6 @@ public class ProductServiceImpl implements ProductService {
     public ProductDTO getProductById(Long id) {
         Product incomingproduct = verifyProductExists(id);
         return productMapper.toProductDTO(incomingproduct);
-    }
-
-    @Override
-    public List<ProductDTO> getProductsByCategory(Long categoryId) {
-        verifyCategoryExists(categoryId);
-        List<Product> products = productRepository.findByCategoryId(categoryId);
-        List<ProductDTO> productDTOs = new ArrayList<>();
-        for (Product product : products) {
-            productDTOs.add(productMapper.toProductDTO(product));
-        }
-        return productDTOs;
-    }
-
-    @Override
-    public List<ProductDTO> getProductsBySubcategory(Long subcategoryId) {
-        verifySubcategoryExists(subcategoryId);
-        List<Product> products = productRepository.findBySubcategoryId(subcategoryId);
-        List<ProductDTO> productDTOs = new ArrayList<>();
-        for (Product product : products) {
-            productDTOs.add(productMapper.toProductDTO(product));
-        }
-        return productDTOs;
     }
 
     private Product verifyProductExists(Long id) {

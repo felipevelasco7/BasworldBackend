@@ -19,8 +19,6 @@ public class Subcategory {
 
     private String name;
 
-    private Boolean active;
-
     @Enumerated(EnumType.STRING)
     private Status status;
 

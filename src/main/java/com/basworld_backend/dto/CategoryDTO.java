@@ -23,8 +23,6 @@ public class CategoryDTO {
     @NotNull(message = "Product type is required (PHYSICAL, DOCUMENT, or SERVICE)")
     private ProductType productType;
 
-    private Boolean isActive;
-
     private Status status;
 
     @Valid

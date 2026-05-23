@@ -8,6 +8,7 @@ import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,16 +28,9 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
-        return ResponseEntity.ok(productService.createProduct(productDTO));
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.createProduct(productDTO));
     }
 
-    /**
-     * GET /products?subcategoryId=10
-     * GET /products?categoryId=5
-     * GET /products?categoryId=5&subcategoryId=10
-     * GET /products?productType=PHYSICAL&status=PUBLISHED&categoryId=5
-     */
     @GetMapping
     public ResponseEntity<List<ProductDTO>> getAllProducts(
             @RequestParam(required = false) String name,
@@ -64,12 +58,6 @@ public class ProductController {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
@@ -80,16 +68,9 @@ public class ProductController {
         return ResponseEntity.ok(productService.updateProduct(id, productDTO));
     }
 
-    @GetMapping("/by-category/{categoryId}")
-    public ResponseEntity<List<ProductDTO>> getProductsByCategory(@PathVariable Long categoryId) {
-        List<ProductDTO> products = productService.getProductsByCategory(categoryId);
-        return ResponseEntity.ok(products);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        productService.deleteProduct(id);
+        return ResponseEntity.noContent().build();
     }
-
-    @GetMapping("/by-subcategory/{subcategoryId}")
-    public ResponseEntity<List<ProductDTO>> getProductsBySubcategory(@PathVariable Long subcategoryId) {
-        List<ProductDTO> products = productService.getProductsBySubcategory(subcategoryId);
-        return ResponseEntity.ok(products);
-    }
-
 }

@@ -54,7 +54,7 @@ public class CategoryServiceImpl implements CategoryService {
 
         category.setName(categoryDTO.getName());
         category.setProductType(categoryDTO.getProductType());
-        category.setActive(categoryDTO.getIsActive());
+        category.setStatus(categoryDTO.getStatus());
         return categoryMapper.toCategoryDTO(categoryRepository.save(category));
     }
 

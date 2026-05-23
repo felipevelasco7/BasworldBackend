@@ -63,7 +63,6 @@ public class SubcategoryServiceImpl implements SubcategoryService {
 
         subcategory.setName(subcategoryDTO.getName());
         subcategory.setStatus(subcategoryDTO.getStatus());
-        subcategory.setActive(subcategoryDTO.getIsActive() != null ? subcategoryDTO.getIsActive() : subcategory.getActive());
         if (categoryChanged) {
             subcategory.setCategory(category);
         }

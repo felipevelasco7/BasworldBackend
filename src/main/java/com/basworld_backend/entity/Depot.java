@@ -50,8 +50,6 @@ public class Depot {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    private boolean active;
-
     @Enumerated(EnumType.STRING)
     private Status status;
 }

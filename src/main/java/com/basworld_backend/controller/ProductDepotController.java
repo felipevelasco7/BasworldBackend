@@ -4,6 +4,7 @@ import com.basworld_backend.dto.*;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductDepotService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,9 +22,23 @@ public class ProductDepotController {
         this.filterOptionsService = filterOptionsService;
     }
 
+    @PostMapping
+    public ResponseEntity<ProductAvailabilityDTO> createProductDepot(@Valid @RequestBody ProductDepotCreationDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productDepotService.createProductDepot(dto));
+    }
+
     @GetMapping
-    public List<ProductAvailabilityDTO> getAllProductAvailability() {
-        return productDepotService.getAllAvailabilityProducts();
+    public ResponseEntity<List<ProductAvailabilityDTO>> getAllProductAvailability(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String depotName,
+            @RequestParam(required = false) Boolean available) {
+
+        ProductFilterDTO filter = new ProductFilterDTO();
+        filter.setName(name);
+        filter.setDepotName(depotName);
+        filter.setAvailable(available);
+
+        return ResponseEntity.ok(productDepotService.getFilteredAvailabilityProducts(filter));
     }
 
     @GetMapping("/filteroptions")
@@ -31,24 +46,17 @@ public class ProductDepotController {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
-    @PostMapping
-    public ProductAvailabilityDTO createProductDepot(@Valid @RequestBody ProductDepotCreationDTO dto) {
-        return productDepotService.createProductDepot(dto);
-    }
-
-    @PostMapping("/filter")
-    public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(@RequestBody ProductFilterDTO filter) {
-        return productDepotService.getFilteredAvailabilityProducts(filter);
-    }
-
     @PutMapping("/{productId}/{depotId}")
-    public ProductAvailabilityDTO updateProductDepot(@PathVariable Long productId, @PathVariable Long depotId, @Valid @RequestBody ProductDepotUpdateDTO dto) {
-        return productDepotService.updateProductDepotDetails(dto, productId, depotId);
+    public ResponseEntity<ProductAvailabilityDTO> updateProductDepot(
+            @PathVariable Long productId,
+            @PathVariable Long depotId,
+            @Valid @RequestBody ProductDepotUpdateDTO dto) {
+        return ResponseEntity.ok(productDepotService.updateProductDepotDetails(dto, productId, depotId));
     }
 
     @DeleteMapping("/{productId}/{depotId}")
-    public ResponseEntity<String> deleteProductDepot(@PathVariable Long productId, @PathVariable Long depotId) {
+    public ResponseEntity<Void> deleteProductDepot(@PathVariable Long productId, @PathVariable Long depotId) {
         productDepotService.deleteProductDepot(productId, depotId);
-        return ResponseEntity.ok("Product no longer in Depot");
+        return ResponseEntity.noContent().build();
     }
 }

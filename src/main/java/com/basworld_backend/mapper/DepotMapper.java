@@ -8,29 +8,31 @@ import org.springframework.stereotype.Component;
 public class DepotMapper {
 
     public DepotDTO toDepotDTO(Depot depot) {
-        DepotDTO depotDTO = new DepotDTO();
-        depotDTO.setId(depot.getId());
-        depotDTO.setName(depot.getName());
-        depotDTO.setLocation(depot.getLocation());
-        depotDTO.setAddress(depot.getAddress());
-        depotDTO.setDescription(depot.getDescription());
-        depotDTO.setCreatedAt(depot.getCreatedAt());
-        depotDTO.setUpdatedAt(depot.getUpdatedAt());
-        depotDTO.setActive(depot.isActive());
-        depotDTO.setStatus(depot.getStatus());
-        depotDTO.setCountryId(depot.getCountry() != null ? depot.getCountry().getId() : null);
-        return depotDTO;
+        if (depot == null) return null;
+
+        DepotDTO dto = new DepotDTO();
+        dto.setId(depot.getId());
+        dto.setName(depot.getName());
+        dto.setLocation(depot.getLocation());
+        dto.setAddress(depot.getAddress());
+        dto.setDescription(depot.getDescription());
+        dto.setStatus(depot.getStatus());
+        dto.setCreatedAt(depot.getCreatedAt());
+        dto.setUpdatedAt(depot.getUpdatedAt());
+        dto.setCountryId(depot.getCountry() != null ? depot.getCountry().getId() : null);
+        return dto;
     }
 
-    public Depot convertToDepot(DepotDTO depotDTO) {
+    public Depot convertToDepot(DepotDTO dto) {
+        if (dto == null) return null;
+
         Depot depot = new Depot();
-        depot.setId(depotDTO.getId());
-        depot.setName(depotDTO.getName());
-        depot.setLocation(depotDTO.getLocation());
-        depot.setAddress(depotDTO.getAddress());
-        depot.setDescription(depotDTO.getDescription());
-        depot.setActive(depotDTO.isActive());
-        depot.setStatus(depotDTO.getStatus());
+        depot.setId(dto.getId());
+        depot.setName(dto.getName());
+        depot.setLocation(dto.getLocation());
+        depot.setAddress(dto.getAddress());
+        depot.setDescription(dto.getDescription());
+        depot.setStatus(dto.getStatus());
         return depot;
     }
 }
