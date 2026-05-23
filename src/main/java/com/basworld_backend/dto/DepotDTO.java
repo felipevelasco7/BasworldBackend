@@ -33,5 +33,7 @@ public class DepotDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    private boolean active;
+
     private Status status;
 }

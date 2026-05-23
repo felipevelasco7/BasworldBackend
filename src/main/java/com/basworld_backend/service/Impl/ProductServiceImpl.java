@@ -9,6 +9,7 @@ import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.service.ProductService;
 import org.springframework.http.HttpStatus;
@@ -51,18 +52,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductDTO> getFilteredProducts(ProductFilterDTO filter) {
-        List<Product> productList = productRepository.findAll();
-
-        if (filter.getCategoryId() != null) {
-            productList.removeIf(p -> p.getCategory() == null || !p.getCategory().getId().equals(filter.getCategoryId()));
-        }
-        if (filter.getProductType() != null) {
-            productList.removeIf(p -> !filter.getProductType().equals(p.getProductType()));
-        }
-        if (filter.getStatus() != null) {
-            productList.removeIf(p -> !filter.getStatus().equals(p.getStatus()));
-        }
-
+        List<Product> productList = productRepository.findAll(ProductSpecification.filter(filter));
         List<ProductDTO> result = new ArrayList<>();
         for (Product product : productList) {
             result.add(productMapper.toProductDTO(product));

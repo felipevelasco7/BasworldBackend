@@ -18,6 +18,7 @@ public class SubcategoryMapper {
         SubcategoryDTO dto = new SubcategoryDTO();
         dto.setId(subcategory.getId());
         dto.setName(subcategory.getName());
+        dto.setStatus(subcategory.getStatus());
         dto.setCategoryId(subcategory.getCategory().getId());
         dto.setCategoryName(subcategory.getCategory().getName());
         dto.setIsActive(subcategory.getActive());
@@ -32,6 +33,7 @@ public class SubcategoryMapper {
         Subcategory subcategory = new Subcategory();
         subcategory.setId(dto.getId());
         subcategory.setName(dto.getName());
+        subcategory.setStatus(dto.getStatus());
         subcategory.setActive(dto.getIsActive() != null ? dto.getIsActive() : true);
 
         return subcategory;

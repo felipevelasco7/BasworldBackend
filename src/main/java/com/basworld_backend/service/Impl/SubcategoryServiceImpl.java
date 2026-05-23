@@ -3,7 +3,6 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.SubcategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.Subcategory;
-import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.SubcategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
@@ -33,107 +32,69 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public SubcategoryDTO createSubcategory(SubcategoryDTO subcategoryDTO) {
         Category category = verifyCategoryExists(subcategoryDTO.getCategoryId());
-        validateSubcategoryNameAndCategory(subcategoryDTO.getName(), subcategoryDTO.getCategoryId());
+        validateUniqueName(subcategoryDTO.getName(), subcategoryDTO.getCategoryId());
 
         Subcategory subcategory = subcategoryMapper.toSubcategory(subcategoryDTO);
         subcategory.setCategory(category);
+        return subcategoryMapper.toSubcategoryDTO(subcategoryRepository.save(subcategory));
+    }
 
-        Subcategory saved = subcategoryRepository.save(subcategory);
-        return subcategoryMapper.toSubcategoryDTO(saved);
+    @Override
+    public List<SubcategoryDTO> getAllSubcategories() {
+        return subcategoryMapper.toSubcategoryDTOList(subcategoryRepository.findAll());
     }
 
     @Override
     public SubcategoryDTO getSubcategoryById(Long id) {
-        Subcategory subcategory = verifySubcategoryExists(id);
-        return subcategoryMapper.toSubcategoryDTO(subcategory);
-    }
-
-    @Override
-    public List<SubcategoryDTO> getSubcategoriesByCategoryId(Long categoryId) {
-        verifyCategoryExists(categoryId);
-        List<Subcategory> subcategories = subcategoryRepository.findByCategoryId(categoryId);
-        return subcategoryMapper.toSubcategoryDTOList(subcategories);
-    }
-
-    @Override
-    public List<SubcategoryDTO> getSubcategoriesByCategoryIdAndStatus(Long categoryId, Status status) {
-        verifyCategoryExists(categoryId);
-
-        List<Subcategory> subcategories = subcategoryRepository.findByCategoryIdAndStatus(categoryId, status);
-
-        return subcategoryMapper.toSubcategoryDTOList(subcategories);
+        return subcategoryMapper.toSubcategoryDTO(verifyById(id));
     }
 
     @Override
     public SubcategoryDTO updateSubcategory(Long id, SubcategoryDTO subcategoryDTO) {
-        Subcategory subcategory = verifySubcategoryExists(id);
+        Subcategory subcategory = verifyById(id);
         boolean categoryChanged = !subcategory.getCategory().getId().equals(subcategoryDTO.getCategoryId());
-        Category newCategory = subcategory.getCategory();
-        
-        if (categoryChanged) {
-            newCategory = verifyCategoryExists(subcategoryDTO.getCategoryId());
-        }
-        if (!subcategory.getName().equals(subcategoryDTO.getName())) {
-            validateSubcategoryNameAndCategory(subcategoryDTO.getName(), newCategory.getId());
+        Category category = categoryChanged
+                ? verifyCategoryExists(subcategoryDTO.getCategoryId())
+                : subcategory.getCategory();
+
+        if (!subcategory.getName().equals(subcategoryDTO.getName()) || categoryChanged) {
+            validateUniqueName(subcategoryDTO.getName(), category.getId());
         }
 
         subcategory.setName(subcategoryDTO.getName());
         subcategory.setStatus(subcategoryDTO.getStatus());
-        
+        subcategory.setActive(subcategoryDTO.getIsActive() != null ? subcategoryDTO.getIsActive() : subcategory.getActive());
         if (categoryChanged) {
-            subcategory.setCategory(newCategory);
+            subcategory.setCategory(category);
         }
-        
-        Subcategory updated = subcategoryRepository.save(subcategory);
-        return subcategoryMapper.toSubcategoryDTO(updated);
+        return subcategoryMapper.toSubcategoryDTO(subcategoryRepository.save(subcategory));
     }
 
     @Override
     public void deleteSubcategory(Long id) {
-        Subcategory subcategory = verifySubcategoryExists(id);
+        Subcategory subcategory = verifyById(id);
         if (!productRepository.findBySubcategoryId(id).isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete subcategory '" + subcategory.getName() + "': products are assigned to it. Remove them first."
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete subcategory '" + subcategory.getName() + "': products are assigned to it.");
         }
         subcategoryRepository.delete(subcategory);
     }
 
-    @Override
-    public void updateSubcategoryStatus(Long id, Status status) {
-
-        Subcategory subcategory = verifySubcategoryExists(id);
-
-        subcategory.setStatus(status);
-
-        subcategoryRepository.save(subcategory);
+    private Subcategory verifyById(Long id) {
+        return subcategoryRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subcategory not found with id: " + id));
     }
 
     private Category verifyCategoryExists(Long categoryId) {
         return categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Category not found with id: " + categoryId
-                ));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + categoryId));
     }
 
-    private Subcategory verifySubcategoryExists(Long id){
-        return subcategoryRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Subcategory not found with id: " + id
-                ));
-    }
-
-    private void validateSubcategoryNameAndCategory(String name, Long categoryId) {
+    private void validateUniqueName(String name, Long categoryId) {
         subcategoryRepository.findByNameAndCategoryId(name, categoryId)
                 .ifPresent(existing -> {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Subcategory with name '" + name + "' already exists in this category"
-                    );
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Subcategory '" + name + "' already exists in this category");
                 });
     }
-
 }

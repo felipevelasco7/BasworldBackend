@@ -8,7 +8,6 @@ import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +20,6 @@ public class ProductController {
     private final ProductService productService;
     private final FilterOptionsService filterOptionsService;
 
-    @Autowired
     public ProductController(ProductService productService, FilterOptionsService filterOptionsService) {
         this.productService = productService;
         this.filterOptionsService = filterOptionsService;
@@ -52,21 +50,13 @@ public class ProductController {
         ProductFilterDTO filterDTO = new ProductFilterDTO();
         filterDTO.setName(name);
         filterDTO.setCategoryId(categoryId);
+        filterDTO.setCategoryName(categoryName);
+        filterDTO.setSubcategoryName(subcategoryName);
+        filterDTO.setSubcategoryId(subcategoryId);
         filterDTO.setProductType(productType);
         filterDTO.setStatus(status);
 
         return ResponseEntity.ok(productService.getFilteredProducts(filterDTO));
-    }
-
-    @GetMapping("/filter")
-    public ResponseEntity<List<ProductDTO>> getProductsFiltered(
-            @RequestParam(required = false) ProductType productType,
-            @RequestParam(required = false) Status status
-    ) {
-        ProductFilterDTO filter = new ProductFilterDTO();
-        filter.setProductType(productType);
-        filter.setStatus(status);
-        return ResponseEntity.ok(productService.getFilteredProducts(filter));
     }
 
     @GetMapping("/filteroptions")

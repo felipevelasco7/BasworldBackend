@@ -26,5 +26,7 @@ public class SubcategoryDTO {
     @NotNull(message = "status is required")
     private Status status;
 
+    private Boolean isActive;
+
     private String categoryName;
 }

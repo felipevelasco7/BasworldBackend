@@ -10,7 +10,9 @@ import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.ProductDepotService;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,10 +71,10 @@ public class ProductDepotServiceImpl implements ProductDepotService {
     @Override
     public ProductAvailabilityDTO createProductDepot(ProductDepotCreationDTO dto) {
         Product product = productRepository.findById(dto.getProductId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found with id: " + dto.getProductId()));
 
         Depot depot = depotRepository.findById(dto.getDepotId())
-                .orElseThrow(() -> new RuntimeException("Depot not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found with id: " + dto.getDepotId()));
 
         ProductDepot productDepot = makeProductDepot(dto, product, depot);
 
@@ -99,7 +101,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
                 .findById_ProductIdAndId_DepotId(productId, depotId);
 
         if (productDepotRelationToBeEdited.isEmpty()) {
-            throw new RuntimeException("Product depot relation not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product-depot relation not found for product " + productId + " and depot " + depotId);
         }
 
         ProductDepot productDepotFoundEntity = productDepotRelationToBeEdited.get();
@@ -121,7 +123,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
                 .findById_ProductIdAndId_DepotId(productId, depotId);
 
         if (productDepotRelationToBeDeleted.isEmpty()) {
-            throw new RuntimeException("Product depot relation not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product-depot relation not found for product " + productId + " and depot " + depotId);
         }
 
         ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
