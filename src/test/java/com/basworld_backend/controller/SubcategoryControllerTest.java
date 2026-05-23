@@ -104,16 +104,22 @@ class SubcategoryControllerTest {
 
     @Test
     void testGetActiveSubcategoriesByCategoryId() {
+        // Arrange
         List<SubcategoryDTO> subcategories = new ArrayList<>();
         subcategories.add(subcategoryDTO);
 
-        when(subcategoryService.getActiveSubcategoriesByCategoryId(1L)).thenReturn(subcategories);
+        when(subcategoryService.getSubcategoriesByCategoryIdAndStatus(1L, Status.ACTIVE))
+                .thenReturn(subcategories);
 
+        // Act
         var response = subcategoryController.getActiveSubcategoriesByCategoryId(1L);
 
+        // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody()).hasSize(1);
+
+        verify(subcategoryService).getSubcategoriesByCategoryIdAndStatus(1L, Status.ACTIVE);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.basworld_backend.repository;
 
 import com.basworld_backend.entity.Subcategory;
+import com.basworld_backend.entity.enums.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,13 +12,11 @@ import java.util.Optional;
 public interface SubcategoryRepository extends JpaRepository<Subcategory, Long> {
     List<Subcategory> findByCategoryIdAndActiveTrue(Long categoryId);
 
-    List<Subcategory> findByActive(Boolean isActive);
-
     Optional<Subcategory> findByNameAndCategoryId(String name, Long categoryId);
 
     List<Subcategory> findByCategoryId(Long categoryId);
 
+    List<Subcategory> findByCategoryIdAndStatus(Long categoryId, Status status);
     //new methods
-    List<Subcategory> findByActiveTrue();
 
 }

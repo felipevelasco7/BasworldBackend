@@ -2,6 +2,7 @@ package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.StatusUpdateDTO;
 import com.basworld_backend.dto.SubcategoryDTO;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.service.SubcategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -43,8 +44,12 @@ public class SubcategoryController {
      * GET /subcategories/active?categoryId=1 - Get active subcategories by category ID
      */
     @GetMapping("/active")
-    public ResponseEntity<List<SubcategoryDTO>> getActiveSubcategoriesByCategoryId(@RequestParam Long categoryId) {
-        List<SubcategoryDTO> subcategories = subcategoryService.getActiveSubcategoriesByCategoryId(categoryId);
+    public ResponseEntity<List<SubcategoryDTO>> getActiveSubcategoriesByCategoryId(
+            @PathVariable Long categoryId
+    ) {
+        List<SubcategoryDTO> subcategories =
+                subcategoryService.getSubcategoriesByCategoryIdAndStatus(categoryId, Status.ACTIVE);
+
         return ResponseEntity.ok(subcategories);
     }
 
@@ -62,7 +67,7 @@ public class SubcategoryController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/status")
     public ResponseEntity<Void> updateSubcategoryStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateDTO statusUpdateDTO) {
         subcategoryService.updateSubcategoryStatus(id, statusUpdateDTO.getStatus());
         return ResponseEntity.noContent().build();

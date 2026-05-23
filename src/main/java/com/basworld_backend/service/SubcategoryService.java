@@ -12,7 +12,7 @@ public interface SubcategoryService {
 
     List<SubcategoryDTO> getSubcategoriesByCategoryId(Long categoryId);
 
-    List<SubcategoryDTO> getActiveSubcategoriesByCategoryId(Long categoryId);
+    List<SubcategoryDTO> getSubcategoriesByCategoryIdAndStatus(Long categoryId, Status status);
 
     SubcategoryDTO updateSubcategory(Long id, SubcategoryDTO subcategoryDTO);
 

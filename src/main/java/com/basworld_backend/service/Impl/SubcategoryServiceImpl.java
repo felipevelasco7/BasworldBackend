@@ -56,9 +56,11 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     }
 
     @Override
-    public List<SubcategoryDTO> getActiveSubcategoriesByCategoryId(Long categoryId) {
+    public List<SubcategoryDTO> getSubcategoriesByCategoryIdAndStatus(Long categoryId, Status status) {
         verifyCategoryExists(categoryId);
-        List<Subcategory> subcategories = subcategoryRepository.findByCategoryIdAndActiveTrue(categoryId);
+
+        List<Subcategory> subcategories = subcategoryRepository.findByCategoryIdAndStatus(categoryId, status);
+
         return subcategoryMapper.toSubcategoryDTOList(subcategories);
     }
 
