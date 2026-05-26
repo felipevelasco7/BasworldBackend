@@ -6,9 +6,15 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "product_rules")
+@Table(name = "eligibility_rules")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
 public class ProductRule {
@@ -18,12 +24,29 @@ public class ProductRule {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    @JoinColumns({
+            @JoinColumn(name = "product_id", nullable = false),
+            @JoinColumn(name = "depot_id", nullable = false)
+    })
+    private ProductDepot productDepot;
 
     @Enumerated(EnumType.STRING)
-    private LogicalOperator logicalOperator;
+    @Column(nullable = false)
+    private LogicalOperator logicalOperator = LogicalOperator.AND;
 
     @Column(name = "is_active")
-    private Boolean active;
+    private Boolean active = true;
+
+    @Column(length = 1000)
+    private String description;
+
+    @OneToMany(mappedBy = "rule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RuleCondition> conditions = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 }

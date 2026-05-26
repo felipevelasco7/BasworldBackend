@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "product_depots")
@@ -42,4 +44,7 @@ public class ProductDepot {
 
     @Column
     private BigDecimal price;
+
+    @OneToMany(mappedBy = "productDepot", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ProductRule> eligibilityRules = new ArrayList<>();
 }
