@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/eligibility-rules")
+@RequestMapping("/api/eligibility-rules")
 public class EligibilityRuleController {
 
     private final ProductRuleService productRuleService;
