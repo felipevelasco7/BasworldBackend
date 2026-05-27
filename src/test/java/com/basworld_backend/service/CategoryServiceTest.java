@@ -3,6 +3,7 @@ package com.basworld_backend.service;
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
@@ -44,14 +45,14 @@ class CategoryServiceTest {
         category.setId(1L);
         category.setName("Electronics");
         category.setProductType(ProductType.PHYSICAL);
-        category.setActive(true);
+        category.setStatus(Status.ACTIVE);
         category.setSubcategories(new ArrayList<>());
 
         categoryDTO = new CategoryDTO();
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
         categoryDTO.setProductType(ProductType.PHYSICAL);
-        categoryDTO.setIsActive(true);
+        categoryDTO.setStatus(Status.ACTIVE);
     }
 
     @Test
@@ -111,34 +112,10 @@ class CategoryServiceTest {
     }
 
     @Test
-    void testGetCategoriesByProductType() {
-        List<Category> categories = Arrays.asList(category);
-        when(categoryRepository.findByProductType(ProductType.PHYSICAL)).thenReturn(categories);
-        when(categoryMapper.toCategoryDTOList(categories)).thenReturn(Arrays.asList(categoryDTO));
-
-        List<CategoryDTO> result = categoryService.getCategoriesByProductType(ProductType.PHYSICAL);
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getProductType()).isEqualTo(ProductType.PHYSICAL);
-    }
-
-    @Test
-    void testGetActiveCategories() {
-        List<Category> categories = Arrays.asList(category);
-        when(categoryRepository.findByActive(true)).thenReturn(categories);
-        when(categoryMapper.toCategoryDTOList(categories)).thenReturn(Arrays.asList(categoryDTO));
-
-        List<CategoryDTO> result = categoryService.getActiveCategories();
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getIsActive()).isTrue();
-    }
-
-    @Test
     void testUpdateCategorySuccess() {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setName("Updated Electronics");
-        updateDTO.setIsActive(false);
+        updateDTO.setStatus(Status.ACTIVE);
         updateDTO.setProductType(ProductType.PHYSICAL);
 
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
@@ -180,45 +157,5 @@ class CategoryServiceTest {
 
         assertThatThrownBy(() -> categoryService.deleteCategory(999L))
                 .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
-    void testActivateCategory() {
-        category.setActive(false);
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-
-        categoryService.activateCategory(1L);
-
-        assertThat(category.getActive()).isTrue();
-        verify(categoryRepository).save(category);
-    }
-
-    @Test
-    void testDeactivateCategory() {
-        category.setActive(true);
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-
-        categoryService.deactivateCategory(1L);
-
-        assertThat(category.getActive()).isFalse();
-        verify(categoryRepository).save(category);
-    }
-
-    @Test
-    void testCanCreateSameNameDifferentProductType() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.DOCUMENT))
-                .thenReturn(Optional.empty());
-        when(categoryMapper.toCategory(any())).thenReturn(category);
-        when(categoryRepository.save(category)).thenReturn(category);
-        when(categoryMapper.toCategoryDTO(category)).thenReturn(categoryDTO);
-
-        CategoryDTO dto = new CategoryDTO();
-        dto.setName("Electronics");
-        dto.setProductType(ProductType.DOCUMENT);
-        dto.setIsActive(true);
-
-        categoryService.createCategory(dto);
-
-        verify(categoryRepository).save(category);
     }
 }

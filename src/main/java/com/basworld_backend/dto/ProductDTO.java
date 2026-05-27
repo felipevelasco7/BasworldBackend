@@ -1,6 +1,6 @@
 package com.basworld_backend.dto;
 
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,7 +22,7 @@ public class ProductDTO {
 
     private String description;
 
-    private ProductStatus status;
+    private Status status;
 
     private ProductType productType;
 

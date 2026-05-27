@@ -1,5 +1,6 @@
 package com.basworld_backend.entity;
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -28,4 +29,7 @@ public class Country {
 
     @OneToMany(mappedBy = "country", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Depot> depots = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
 }

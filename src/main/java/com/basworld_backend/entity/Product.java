@@ -1,6 +1,6 @@
 package com.basworld_backend.entity;
 
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -26,7 +26,7 @@ public class Product {
     private String description;
 
     @Enumerated(EnumType.STRING)
-    private ProductStatus status;
+    private Status status;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

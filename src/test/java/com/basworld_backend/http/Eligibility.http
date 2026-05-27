@@ -1,0 +1,948 @@
+###
+### VARIABLES
+###
+@host = http://localhost:8080/api
+### @host = http://145.220.72.102:8080
+
+###
+### ========================================
+### BRANDS - CRUD Operations
+### ========================================
+###
+
+### CREATE BRAND - Success
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "Volvo",
+  "description": "Swedish truck and heavy vehicle manufacturer",
+  "active": true
+}
+
+###
+### CREATE BRAND - Another one
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "Mercedes-Benz",
+  "description": "German luxury and commercial vehicles",
+  "active": true
+}
+
+###
+### CREATE BRAND - Third brand
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "Scania",
+  "description": "Swedish truck manufacturer",
+  "active": true
+}
+
+###
+### CREATE BRAND - Duplicate (should fail with 409)
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "Volvo",
+  "description": "Duplicate brand",
+  "active": true
+}
+
+###
+### CREATE BRAND - Missing required field (400)
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "description": "Missing name field",
+  "active": true
+}
+
+###
+### GET ALL BRANDS
+GET {{host}}/brands
+
+###
+### GET ACTIVE BRANDS
+GET {{host}}/brands/active
+
+###
+### GET BRAND BY ID
+GET {{host}}/brands/1
+
+###
+### GET BRAND BY ID - Not found (404)
+GET {{host}}/brands/999
+
+###
+### UPDATE BRAND
+PUT {{host}}/brands/1
+Content-Type: application/json
+
+{
+  "name": "Volvo Updated",
+  "description": "Updated description for Volvo",
+  "active": true
+}
+
+###
+### UPDATE BRAND - Not found (404)
+PUT {{host}}/brands/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "description": "Test",
+  "active": true
+}
+
+###
+### UPDATE BRAND - Duplicate name (409)
+PUT {{host}}/brands/1
+Content-Type: application/json
+
+{
+  "name": "Mercedes-Benz",
+  "description": "Trying to use duplicate name",
+  "active": true
+}
+
+###
+### DELETE BRAND
+DELETE {{host}}/brands/3
+
+###
+### DELETE BRAND - Not found (404)
+DELETE {{host}}/brands/999
+
+###
+### ========================================
+### SUPPLIERS - CRUD Operations
+### ========================================
+###
+
+### CREATE SUPPLIER - Success
+POST {{host}}/suppliers
+Content-Type: application/json
+
+{
+  "name": "supplier1",
+  "description": "First supplier company",
+  "active": true
+}
+
+###
+### CREATE SUPPLIER - Another one
+POST {{host}}/suppliers
+Content-Type: application/json
+
+{
+  "name": "supplier2",
+  "description": "Second supplier company",
+  "active": true
+}
+
+###
+### CREATE SUPPLIER - Third supplier
+POST {{host}}/suppliers
+Content-Type: application/json
+
+{
+  "name": "supplier3",
+  "description": "Third supplier company",
+  "active": true
+}
+
+###
+### CREATE SUPPLIER - Duplicate (should fail with 409)
+POST {{host}}/suppliers
+Content-Type: application/json
+
+{
+  "name": "supplier1",
+  "description": "Duplicate supplier",
+  "active": true
+}
+
+###
+### CREATE SUPPLIER - Missing required field (400)
+POST {{host}}/suppliers
+Content-Type: application/json
+
+{
+  "description": "Missing name field",
+  "active": true
+}
+
+###
+### GET ALL SUPPLIERS
+GET {{host}}/suppliers
+
+###
+### GET ACTIVE SUPPLIERS
+GET {{host}}/suppliers/active
+
+###
+### GET SUPPLIER BY ID
+GET {{host}}/suppliers/1
+
+###
+### GET SUPPLIER BY ID - Not found (404)
+GET {{host}}/suppliers/999
+
+###
+### UPDATE SUPPLIER
+PUT {{host}}/suppliers/1
+Content-Type: application/json
+
+{
+  "name": "supplier1 Updated",
+  "description": "Updated description for supplier1",
+  "active": true
+}
+
+###
+### UPDATE SUPPLIER - Not found (404)
+PUT {{host}}/suppliers/999
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "description": "Test",
+  "active": true
+}
+
+###
+### UPDATE SUPPLIER - Duplicate name (409)
+PUT {{host}}/suppliers/1
+Content-Type: application/json
+
+{
+  "name": "supplier2",
+  "description": "Trying to use duplicate name",
+  "active": true
+}
+
+###
+### DELETE SUPPLIER
+DELETE {{host}}/suppliers/3
+
+###
+### DELETE SUPPLIER - Not found (404)
+DELETE {{host}}/suppliers/999
+
+###
+### ========================================
+### ELIGIBILITY RULES - CRUD Operations
+### ========================================
+###
+
+### PREREQUISITE: Create a Product-Depot first (if not exists)
+### Assuming productId=1, depotId=1 exist in product_depots table
+###
+### GET product depots
+GET {{host}}/product-depots
+
+
+### CREATE ELIGIBILITY RULE - Success with multiple conditions
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Rules for Winter tyre set - Volvo Trucks only from suppliers in Spain",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Only for trucks"
+    },
+    {
+      "conditionType": "BRAND",
+      "value": "Volvo",
+      "description": "Only Volvo brand"
+    },
+    {
+      "conditionType": "SUPPLIER",
+      "value": "supplier1",
+      "description": "Only from supplier1"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "ES",
+      "description": "Only for Spain"
+    }
+  ],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - With OR operator
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "depotId": 2,
+  "logicalOperator": "OR",
+  "description": "Product 2 in depot 2 - Trucks OR Light commercial vehicles",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Trucks"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "LIGHT_COMMERCIAL_VEHICLE",
+      "description": "Light commercial vehicles"
+    }
+  ],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - Single condition
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 8,
+  "depotId": 5,
+  "logicalOperator": "AND",
+  "description": "Product 2 in depot 1 - Only for tractorheads",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRACTORHEAD",
+      "description": "Tractorhead only"
+    }
+  ],
+  "active": true
+}
+
+###
+### GET product depots
+GET {{host}}/product-depots
+### GETeligibility-rules
+GET {{host}}/eligibility-rules
+### CREATE ELIGIBILITY RULE - For construction equipment
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 4,
+  "depotId": 3,
+  "logicalOperator": "AND",
+  "description": "Product 8 in depot 1 - Construction equipment mercedes benz",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "CONSTRUCTION_EQUIPMENT",
+      "description": "Construction equipment"
+    },
+    {
+      "conditionType": "BRAND",
+      "value": "Mercedes-Benz",
+      "description": "Mercedes-Benz equipment"
+    }
+  ],
+  "active": false
+}
+
+###
+### CREATE ELIGIBILITY RULE - Duplicate product-depot (should fail with 409)
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Duplicate rule",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRAILER",
+      "description": "Trailer"
+    }
+  ],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - Product not found (404)
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 999,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Non-existent product",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - Depot not found (404)
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 999,
+  "logicalOperator": "AND",
+  "description": "Non-existent depot",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - Missing conditions (400)
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "No conditions provided",
+  "conditions": [],
+  "active": true
+}
+
+###
+### CREATE ELIGIBILITY RULE - Missing required field productId (400)
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Missing productId",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### GET ALL ELIGIBILITY RULES
+GET {{host}}/eligibility-rules
+
+###
+### GET ELIGIBILITY RULE BY ID
+GET {{host}}/eligibility-rules/1
+
+###
+### GET ELIGIBILITY RULE BY ID - Not found (404)
+GET {{host}}/eligibility-rules/999
+
+###
+### GET ELIGIBILITY RULES BY PRODUCT
+GET {{host}}/eligibility-rules/by-product/8
+
+###
+### GET ELIGIBILITY RULES BY PRODUCT - Not found (404)
+GET {{host}}/eligibility-rules/by-product/999
+
+###
+### GET ELIGIBILITY RULES BY DEPOT
+GET {{host}}/eligibility-rules/by-depot/1
+
+###
+### GET ELIGIBILITY RULES BY DEPOT - Not found (404)
+GET {{host}}/eligibility-rules/by-depot/999
+
+###
+### GET ELIGIBILITY RULES BY PRODUCT-DEPOT COMBINATION
+GET {{host}}/eligibility-rules/by-product-depot/1/1
+
+###
+### GET ELIGIBILITY RULES BY PRODUCT-DEPOT - Not found (404)
+GET {{host}}/eligibility-rules/by-product-depot/999/999
+
+###
+### UPDATE ELIGIBILITY RULE - Change description and operator
+PUT {{host}}/eligibility-rules/2
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "depotId": 2,
+  "logicalOperator": "AND",
+  "description": "UPDATED: Rules changed to AND operator",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Trucks"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "LIGHT_COMMERCIAL_VEHICLE",
+      "description": "Light commercial vehicles"
+    }
+  ],
+  "active": true
+}
+
+### Get all rules
+GET {{host}}/eligibility-rules
+
+### UPDATE ELIGIBILITY RULE - Deactivate rule
+PUT {{host}}/eligibility-rules/2
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 2,
+  "logicalOperator": "OR",
+  "description": "UPDATED: This rule is now deactivated",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Trucks"
+    }
+  ],
+  "active": true
+}
+
+###
+### UPDATE ELIGIBILITY RULE - Add more conditions
+PUT {{host}}/eligibility-rules/3
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "UPDATED: Added more conditions",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRACTORHEAD",
+      "description": "Tractorheads"
+    },
+    {
+      "conditionType": "BRAND",
+      "value": "Scania",
+      "description": "Scania brand"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "DE",
+      "description": "Germany only"
+    }
+  ],
+  "active": true
+}
+
+###
+### UPDATE ELIGIBILITY RULE - Not found (404)
+PUT {{host}}/eligibility-rules/999
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Non-existent rule",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### UPDATE ELIGIBILITY RULE - Remove all conditions (400 - should fail)
+PUT {{host}}/eligibility-rules/1
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "No conditions",
+  "conditions": [],
+  "active": true
+}
+
+###
+### ACTIVATE ELIGIBILITY RULE
+PATCH {{host}}/eligibility-rules/7/activate
+
+###
+### DEACTIVATE ELIGIBILITY RULE
+PATCH {{host}}/eligibility-rules/7/deactivate
+### Get ELIGIBILITY RULE
+GET {{host}}/eligibility-rules
+###
+### DELETE ELIGIBILITY RULE
+DELETE {{host}}/eligibility-rules/3
+
+###
+### DELETE ELIGIBILITY RULE - Not found (404)
+DELETE {{host}}/eligibility-rules/999
+
+###
+### ========================================
+### ELIGIBILITY RULES - Workflow Tests
+### ========================================
+###
+
+### Workflow 1: Create product-depot rule, then verify retrieval
+### Step 1: Create a rule
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Workflow test rule",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Test truck"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "NL",
+      "description": "Netherlands"
+    }
+  ],
+  "active": true
+}
+
+###
+### Step 2: Get all rules
+GET {{host}}/eligibility-rules
+
+###
+### Step 3: Get rules for specific product
+GET {{host}}/eligibility-rules/by-product/1
+
+###
+### Step 4: Get rules for specific depot
+GET {{host}}/eligibility-rules/by-depot/1
+
+###
+### Step 5: Get rules for specific product-depot
+GET {{host}}/eligibility-rules/by-product-depot/1/1
+
+###
+### Step 6: Get specific rule by ID
+GET {{host}}/eligibility-rules/1
+
+###
+### Step 7: Update the rule with new conditions
+PUT {{host}}/eligibility-rules/1
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "logicalOperator": "OR",
+  "description": "Updated workflow test rule with OR operator",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "LIGHT_COMMERCIAL_VEHICLE",
+      "description": "Or light commercial"
+    },
+    {
+      "conditionType": "BRAND",
+      "value": "Mercedes-Benz",
+      "description": "Mercedes brand"
+    }
+  ],
+  "active": true
+}
+
+###
+### Step 8: Deactivate the rule
+PATCH {{host}}/eligibility-rules/1/deactivate
+
+###
+### Step 9: Verify it's inactive (should still appear in all-rules but check active status)
+GET {{host}}/eligibility-rules/1
+
+###
+### Step 10: Re-activate the rule
+PATCH {{host}}/eligibility-rules/1/activate
+
+###
+### Step 11: Delete the rule
+DELETE {{host}}/eligibility-rules/1
+
+###
+### Step 12: Verify deletion (404 should be returned)
+GET {{host}}/eligibility-rules/1
+
+###
+### ========================================
+### ELIGIBILITY RULES - Advanced Conditions Tests
+### ========================================
+###
+
+### Create rule with all vehicle types
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "depotId": 2,
+  "logicalOperator": "AND",
+  "description": "All vehicle types test",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "LIGHT_COMMERCIAL_VEHICLE",
+      "description": "Light commercial"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRACTORHEAD",
+      "description": "Tractorhead"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRAILER",
+      "description": "Trailer"
+    },
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "CONSTRUCTION_EQUIPMENT",
+      "description": "Construction equipment"
+    }
+  ],
+  "active": true
+}
+
+###
+### Create rule with OR operator and multiple suppliers
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "depotId": 2,
+  "logicalOperator": "OR",
+  "description": "Multiple suppliers test with OR",
+  "conditions": [
+    {
+      "conditionType": "SUPPLIER",
+      "value": "supplier1",
+      "description": "From supplier1"
+    },
+    {
+      "conditionType": "SUPPLIER",
+      "value": "supplier2",
+      "description": "Or from supplier2"
+    }
+  ],
+  "active": true
+}
+
+###
+### Create rule with multiple countries
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 8,
+  "depotId": 5,
+  "logicalOperator": "OR",
+  "description": "Multiple countries test",
+  "conditions": [
+    {
+      "conditionType": "COUNTRY",
+      "value": "ES",
+      "description": "Spain"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "NL",
+      "description": "Netherlands"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "DE",
+      "description": "Germany"
+    }
+  ],
+  "active": true
+}
+
+###
+### Complex rule: Multiple conditions with AND
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 4,
+  "logicalOperator": "AND",
+  "description": "Complex rule with AND - truck from Volvo supplier in Spain",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Must be truck"
+    },
+    {
+      "conditionType": "BRAND",
+      "value": "Volvo",
+      "description": "Volvo brand"
+    },
+    {
+      "conditionType": "SUPPLIER",
+      "value": "supplier1",
+      "description": "From supplier1"
+    },
+    {
+      "conditionType": "COUNTRY",
+      "value": "ES",
+      "description": "Destination Spain"
+    }
+  ],
+  "active": true
+}
+
+###
+### ========================================
+### ERROR HANDLING & EDGE CASES
+### ========================================
+###
+
+### Test: Null productId
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "depotId": 1,
+  "logicalOperator": "AND",
+  "description": "Missing productId",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### Test: Null depotId
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "logicalOperator": "AND",
+  "description": "Missing depotId",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### Test: Null logicalOperator
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 1,
+  "description": "Missing logical operator",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": "TRUCK",
+      "description": "Truck"
+    }
+  ],
+  "active": true
+}
+
+###
+### Test: Invalid condition type
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 5,
+  "logicalOperator": "AND",
+  "description": "Invalid condition type",
+  "conditions": [
+    {
+      "conditionType": "INVALID_TYPE",
+      "value": "TRUCK",
+      "description": "Invalid"
+    }
+  ],
+  "active": true
+}
+
+###
+### Test: Null condition value
+POST {{host}}/eligibility-rules
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "depotId": 6,
+  "logicalOperator": "AND",
+  "description": "Null condition value",
+  "conditions": [
+    {
+      "conditionType": "VEHICLE_TYPE",
+      "value": null,
+      "description": "Null value"
+    }
+  ],
+  "active": true
+}

@@ -2,6 +2,7 @@ package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.service.CategoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class CategoryControllerTest {
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
         categoryDTO.setProductType(ProductType.PHYSICAL);
-        categoryDTO.setIsActive(true);
+        categoryDTO.setStatus(Status.ACTIVE);
     }
 
     @Test
@@ -91,38 +92,12 @@ class CategoryControllerTest {
     }
 
     @Test
-    void testGetCategoriesByProductType() {
-        List<CategoryDTO> categories = new ArrayList<>();
-        categories.add(categoryDTO);
-        when(categoryService.getCategoriesByProductType(ProductType.PHYSICAL)).thenReturn(categories);
-
-        var response = categoryController.getCategoriesByProductType(ProductType.PHYSICAL);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody()).hasSize(1);
-    }
-
-    @Test
-    void testGetActiveCategories() {
-        List<CategoryDTO> categories = new ArrayList<>();
-        categories.add(categoryDTO);
-        when(categoryService.getActiveCategories()).thenReturn(categories);
-
-        var response = categoryController.getActiveCategories();
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody()).hasSize(1);
-    }
-
-    @Test
     void testUpdateCategory() {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setId(1L);
         updateDTO.setName("Updated");
         updateDTO.setProductType(ProductType.PHYSICAL);
-        updateDTO.setIsActive(false);
+        updateDTO.setStatus(Status.ARCHIVED);
 
         when(categoryService.updateCategory(1L, updateDTO)).thenReturn(updateDTO);
 
@@ -147,18 +122,5 @@ class CategoryControllerTest {
 
         assertThatThrownBy(() -> categoryController.deleteCategory(999L))
                 .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
-    void testActivateCategory() {
-        var response = categoryController.activateCategory(1L);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-    }
-
-    @Test
-    void testDeactivateCategory() {
-        var response = categoryController.deactivateCategory(1L);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 }

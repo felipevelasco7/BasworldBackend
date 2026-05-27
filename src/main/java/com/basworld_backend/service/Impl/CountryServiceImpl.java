@@ -65,6 +65,7 @@ public class CountryServiceImpl implements CountryService {
         existing.setName(dto.getName());
         existing.setCode(dto.getCode());
         existing.setCurrency(dto.getCurrency());
+        existing.setStatus(dto.getStatus());
         return mapper.toDto(repo.save(existing));
     }
 

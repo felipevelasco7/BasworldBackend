@@ -11,29 +11,24 @@ import java.util.stream.Collectors;
 public class SubcategoryMapper {
 
     public SubcategoryDTO toSubcategoryDTO(Subcategory subcategory) {
-        if (subcategory == null) {
-            return null;
-        }
+        if (subcategory == null) return null;
 
         SubcategoryDTO dto = new SubcategoryDTO();
         dto.setId(subcategory.getId());
         dto.setName(subcategory.getName());
+        dto.setStatus(subcategory.getStatus());
         dto.setCategoryId(subcategory.getCategory().getId());
         dto.setCategoryName(subcategory.getCategory().getName());
-        dto.setIsActive(subcategory.getActive());
         return dto;
     }
 
     public Subcategory toSubcategory(SubcategoryDTO dto) {
-        if (dto == null) {
-            return null;
-        }
+        if (dto == null) return null;
 
         Subcategory subcategory = new Subcategory();
         subcategory.setId(dto.getId());
         subcategory.setName(dto.getName());
-        subcategory.setActive(dto.getIsActive() != null ? dto.getIsActive() : true);
-
+        subcategory.setStatus(dto.getStatus());
         return subcategory;
     }
 

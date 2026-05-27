@@ -28,35 +28,18 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public CategoryDTO createCategory(CategoryDTO categoryDTO) {
-        validateCategoryNameAndProductType(categoryDTO.getName(), categoryDTO.getProductType());
-
-        Category category = categoryMapper.toCategory(categoryDTO);
-        Category saved = categoryRepository.save(category);
-        return categoryMapper.toCategoryDTO(saved);
-    }
-
-    @Override
-    public CategoryDTO getCategoryById(Long id) {
-        Category category = verifyById(id);
-        return categoryMapper.toCategoryDTO(category);
+        validateUniqueName(categoryDTO.getName(), categoryDTO.getProductType());
+        return categoryMapper.toCategoryDTO(categoryRepository.save(categoryMapper.toCategory(categoryDTO)));
     }
 
     @Override
     public List<CategoryDTO> getAllCategories() {
-        List<Category> categories = categoryRepository.findAll();
-        return categoryMapper.toCategoryDTOList(categories);
+        return categoryMapper.toCategoryDTOList(categoryRepository.findAll());
     }
 
     @Override
-    public List<CategoryDTO> getCategoriesByProductType(ProductType productType) {
-        List<Category> categories = categoryRepository.findByProductType(productType);
-        return categoryMapper.toCategoryDTOList(categories);
-    }
-
-    @Override
-    public List<CategoryDTO> getActiveCategories() {
-        List<Category> categories = categoryRepository.findByActive(true);
-        return categoryMapper.toCategoryDTOList(categories);
+    public CategoryDTO getCategoryById(Long id) {
+        return categoryMapper.toCategoryDTO(verifyById(id));
     }
 
     @Override
@@ -66,60 +49,35 @@ public class CategoryServiceImpl implements CategoryService {
         boolean productTypeChanged = !category.getProductType().equals(categoryDTO.getProductType());
 
         if (nameChanged || productTypeChanged) {
-            validateCategoryNameAndProductType(
-                categoryDTO.getName(), 
-                categoryDTO.getProductType()  
-            );
+            validateUniqueName(categoryDTO.getName(), categoryDTO.getProductType());
         }
-        category.setName(categoryDTO.getName());
-        category.setProductType(categoryDTO.getProductType()); 
-        category.setActive(categoryDTO.getIsActive());
 
-        Category updated = categoryRepository.save(category);
-        return categoryMapper.toCategoryDTO(updated);
+        category.setName(categoryDTO.getName());
+        category.setProductType(categoryDTO.getProductType());
+        category.setStatus(categoryDTO.getStatus());
+        return categoryMapper.toCategoryDTO(categoryRepository.save(category));
     }
 
     @Override
     public void deleteCategory(Long id) {
         Category category = verifyById(id);
         if (!productRepository.findByCategoryId(id).isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete category '" + category.getName() + "': products are assigned to it. Remove them first."
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete category '" + category.getName() + "': products are assigned to it.");
         }
         categoryRepository.delete(category);
     }
 
-    @Override
-    public void activateCategory(Long id) {
-        Category category = verifyById(id);
-        category.setActive(true);
-        categoryRepository.save(category);
-    }
-
-    @Override
-    public void deactivateCategory(Long id) {
-        Category category = verifyById(id);
-        category.setActive(false);
-        categoryRepository.save(category);
-    }
-
-    private Category verifyById(Long id){
+    private Category verifyById(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Category not found with id: " + id
-                ));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id));
     }
 
-    private void validateCategoryNameAndProductType(String name, ProductType productType) {
+    private void validateUniqueName(String name, ProductType productType) {
         categoryRepository.findByNameAndProductType(name, productType)
                 .ifPresent(existing -> {
-                    throw new ResponseStatusException(
-                            HttpStatus.CONFLICT,
-                            "Category with name '" + name + "' already exists for product type " + productType
-                    );
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Category '" + name + "' already exists for product type " + productType);
                 });
     }
 }
