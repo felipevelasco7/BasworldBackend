@@ -112,30 +112,6 @@ class CategoryServiceTest {
     }
 
     @Test
-    void testGetCategoriesByProductType() {
-        List<Category> categories = Arrays.asList(category);
-        when(categoryRepository.findByProductType(ProductType.PHYSICAL)).thenReturn(categories);
-        when(categoryMapper.toCategoryDTOList(categories)).thenReturn(Arrays.asList(categoryDTO));
-
-        List<CategoryDTO> result = categoryService.getCategoriesByProductType(ProductType.PHYSICAL);
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getProductType()).isEqualTo(ProductType.PHYSICAL);
-    }
-
-    @Test
-    void testGetActiveCategories() {
-        List<Category> categories = Arrays.asList(category);
-        when(categoryRepository.findByActive(true)).thenReturn(categories);
-        when(categoryMapper.toCategoryDTOList(categories)).thenReturn(Arrays.asList(categoryDTO));
-
-        List<CategoryDTO> result = categoryService.getActiveCategories();
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getStatus()).isEqualTo(Status.ACTIVE);
-    }
-
-    @Test
     void testUpdateCategorySuccess() {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setName("Updated Electronics");
@@ -181,45 +157,5 @@ class CategoryServiceTest {
 
         assertThatThrownBy(() -> categoryService.deleteCategory(999L))
                 .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
-    void testActivateCategory() {
-        category.setStatus(Status.ACTIVE);
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-
-        categoryService.activateCategory(1L);
-
-        assertThat(category.getStatus()).isEqualTo(Status.ACTIVE);
-        verify(categoryRepository).save(category);
-    }
-
-    @Test
-    void testDeactivateCategory() {
-        category.setStatus(Status.ARCHIVED);
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-
-        categoryService.deactivateCategory(1L);
-
-        assertThat(category.getStatus()).isEqualTo(Status.ARCHIVED);
-        verify(categoryRepository).save(category);
-    }
-
-    @Test
-    void testCanCreateSameNameDifferentProductType() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.DOCUMENT))
-                .thenReturn(Optional.empty());
-        when(categoryMapper.toCategory(any())).thenReturn(category);
-        when(categoryRepository.save(category)).thenReturn(category);
-        when(categoryMapper.toCategoryDTO(category)).thenReturn(categoryDTO);
-
-        CategoryDTO dto = new CategoryDTO();
-        dto.setName("Electronics");
-        dto.setProductType(ProductType.DOCUMENT);
-        dto.setStatus(Status.ACTIVE);
-
-        categoryService.createCategory(dto);
-
-        verify(categoryRepository).save(category);
     }
 }

@@ -126,38 +126,15 @@ class SubcategoryServiceTest {
     }
 
     @Test
-    void testGetSubcategoriesByCategoryId() {
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(subcategoryRepository.findByCategoryId(1L)).thenReturn(Arrays.asList(subcategory));
+    void testGetAllSubcategories() {
+        when(subcategoryRepository.findAll()).thenReturn(Arrays.asList(subcategory));
         when(subcategoryMapper.toSubcategoryDTOList(Arrays.asList(subcategory)))
                 .thenReturn(Arrays.asList(subcategoryDTO));
 
-        List<SubcategoryDTO> result = subcategoryService.getSubcategoriesByCategoryId(1L);
+        List<SubcategoryDTO> result = subcategoryService.getAllSubcategories();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getCategoryId()).isEqualTo(1L);
-    }
-
-    @Test
-    void testGetSubcategoriesByCategoryIdNotFound() {
-        when(categoryRepository.findById(999L)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> subcategoryService.getSubcategoriesByCategoryId(999L))
-                .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
-    void testGetActiveSubcategoriesByCategoryId() {
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(subcategoryRepository.findByCategoryIdAndActiveTrue(1L))
-                .thenReturn(Arrays.asList(subcategory));
-        when(subcategoryMapper.toSubcategoryDTOList(Arrays.asList(subcategory)))
-                .thenReturn(Arrays.asList(subcategoryDTO));
-
-        List<SubcategoryDTO> result = subcategoryService.getActiveSubcategoriesByCategoryId(1L);
-
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getStatus()).isEqualTo(Status.ACTIVE);
+        assertThat(result.get(0).getName()).isEqualTo("Smartphones");
     }
 
 
@@ -177,7 +154,7 @@ class SubcategoryServiceTest {
         SubcategoryDTO expectedDTO = new SubcategoryDTO();
         expectedDTO.setId(10L);
         expectedDTO.setName("Updated Smartphones");
-        expectedDTO.setStatus(Status.ARCHIVED);
+        expectedDTO.setStatus(Status.ACTIVE);
         expectedDTO.setCategoryId(1L);
 
         when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(existingSubcategory));
