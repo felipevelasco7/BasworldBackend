@@ -1,6 +1,7 @@
 package com.basworld_backend.dto;
 
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SubcategoryDTO {
+
     private Long id;
 
     @NotBlank(message = "Subcategory name is required")
@@ -22,7 +24,7 @@ public class SubcategoryDTO {
     private Long categoryId;
 
     @NotNull(message = "status is required")
-    private Boolean isActive;
+    private Status status;
 
     private String categoryName;
 }

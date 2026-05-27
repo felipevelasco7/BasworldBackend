@@ -62,7 +62,7 @@ public class DepotServiceImpl implements DepotService {
         existing.setLocation(depotDTO.getLocation());
         existing.setAddress(depotDTO.getAddress());
         existing.setDescription(depotDTO.getDescription());
-        existing.setActive(depotDTO.isActive());
+        existing.setStatus(depotDTO.getStatus());
         if (depotDTO.getCountryId() != null) {
             existing.setCountry(resolveCountry(depotDTO.getCountryId()));
         }

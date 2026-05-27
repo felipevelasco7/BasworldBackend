@@ -1,5 +1,6 @@
 package com.basworld_backend.dto;
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -32,5 +33,5 @@ public class DepotDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private boolean active;
+    private Status status;
 }

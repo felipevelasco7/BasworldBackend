@@ -3,7 +3,7 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.ProductFilterOptionsDTO;
 import com.basworld_backend.entity.Depot;
 import com.basworld_backend.entity.enums.OfferingMode;
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.service.FilterOptionsService;
@@ -26,7 +26,7 @@ public class FilterOptionsServiceImpl implements FilterOptionsService {
         ProductFilterOptionsDTO dto = new ProductFilterOptionsDTO();
 
         dto.setProductTypes(List.of(ProductType.values()));
-        dto.setStatuses(List.of(ProductStatus.values()));
+        dto.setStatuses(List.of(Status.values()));
 
         List<Depot> depots = depotRepository.findAll();
         List<String> depotNames = new ArrayList<>();

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/depots")
+@RequestMapping("/api/depots")
 public class DepotController {
     private final DepotService service;
 
@@ -17,7 +17,7 @@ public class DepotController {
         this.service = service;
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<DepotDTO> createDepot(@Valid @RequestBody DepotDTO dto) {
         return ResponseEntity.ok(service.createDepot(dto));
     }

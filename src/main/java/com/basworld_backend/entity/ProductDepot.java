@@ -1,6 +1,6 @@
 package com.basworld_backend.entity;
 
-import com.basworld_backend.entity.enums.OfferingMode;
+import com.basworld_backend.entity.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,14 +36,14 @@ public class ProductDepot {
     @Column (name = "stock_quantity")
     private Long stockQuantity;
 
-    @Enumerated(EnumType.STRING)
-    private OfferingMode offeringMode;
-
     @Column
     private BigDecimal cost;
 
     @Column
     private BigDecimal price;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
     @OneToMany(mappedBy = "productDepot", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<ProductRule> eligibilityRules = new ArrayList<>();

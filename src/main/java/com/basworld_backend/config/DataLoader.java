@@ -1,8 +1,7 @@
 package com.basworld_backend.config;
 
 import com.basworld_backend.entity.*;
-import com.basworld_backend.entity.enums.OfferingMode;
-import com.basworld_backend.entity.enums.ProductStatus;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.repository.*;
 import org.springframework.boot.CommandLineRunner;
@@ -63,6 +62,7 @@ public class DataLoader implements CommandLineRunner {
             country.setName(c[0]);
             country.setCode(c[1]);
             country.setCurrency(c[2]);
+            country.setStatus(Status.ACTIVE);
             countryRepository.save(country);
         }
     }
@@ -82,7 +82,7 @@ public class DataLoader implements CommandLineRunner {
     private void saveCategory(String name, ProductType productType) {
         Category category = new Category();
         category.setName(name);
-        category.setActive(true);
+        category.setStatus(Status.ACTIVE);
         category.setProductType(productType);
         categoryRepository.save(category);
     }
@@ -125,7 +125,7 @@ public class DataLoader implements CommandLineRunner {
             Subcategory sub = new Subcategory();
             sub.setName((String) e[0]);
             sub.setCategory(category);
-            sub.setActive((Boolean) e[2]);
+            sub.setStatus((Boolean) e[2] ? Status.ACTIVE : Status.DRAFT);
             subcategoryRepository.save(sub);
         }
     }
@@ -154,6 +154,7 @@ public class DataLoader implements CommandLineRunner {
             depot.setName((String) d[0]);
             depot.setLocation((String) d[1]);
             depot.setCountry((Country) d[2]);
+            depot.setStatus(Status.ACTIVE);
             depotRepository.save(depot);
         }
     }
@@ -163,14 +164,14 @@ public class DataLoader implements CommandLineRunner {
 
         // name, description, status, productType, category name, subcategory name
         Object[][] products = {
-                {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
-                {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     ProductStatus.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
-                {"Alloy Rim Set 22.5\"",   "Lightweight alloy rims for trailers.",  ProductStatus.ACTIVE, ProductType.PHYSICAL, "Rims",        "Alloy Rims"},
-                {"Annual Maintenance",     "Full vehicle maintenance package.",      ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Oil & Fluids"},
-                {"Brake Service",         "Full brake inspection and replacement.", ProductStatus.ACTIVE, ProductType.SERVICE,  "Maintenance", "Brake Service"},
-                {"Road Inspection",       "Roadworthiness inspection service.",     ProductStatus.DRAFT,  ProductType.SERVICE,  "Inspection",  "Annual Check"},
-                {"Fleet Insurance Policy","Comprehensive fleet insurance.",          ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Comprehensive"},
-                {"Third-Party Policy",    "Basic third-party liability insurance.", ProductStatus.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Third-Party"},
+                {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
+                {"Alloy Rim Set 22.5\"",   "Lightweight alloy rims for trailers.",  Status.ACTIVE, ProductType.PHYSICAL, "Rims",        "Alloy Rims"},
+                {"Annual Maintenance",     "Full vehicle maintenance package.",      Status.ACTIVE, ProductType.SERVICE,  "Maintenance", "Oil & Fluids"},
+                {"Brake Service",         "Full brake inspection and replacement.", Status.ACTIVE, ProductType.SERVICE,  "Maintenance", "Brake Service"},
+                {"Road Inspection",       "Roadworthiness inspection service.",     Status.DRAFT,  ProductType.SERVICE,  "Inspection",  "Annual Check"},
+                {"Fleet Insurance Policy","Comprehensive fleet insurance.",          Status.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Comprehensive"},
+                {"Third-Party Policy",    "Basic third-party liability insurance.", Status.ACTIVE, ProductType.DOCUMENT, "Insurance",   "Third-Party"},
         };
 
         for (Object[] p : products) {
@@ -188,7 +189,7 @@ public class DataLoader implements CommandLineRunner {
             Product product = new Product();
             product.setName((String) p[0]);
             product.setDescription((String) p[1]);
-            product.setStatus((ProductStatus) p[2]);
+            product.setStatus((Status) p[2]);
             product.setProductType((ProductType) p[3]);
             product.setCategory(category);
             product.setSubcategory(subcategory);
@@ -202,34 +203,34 @@ public class DataLoader implements CommandLineRunner {
         List<Depot> depots = depotRepository.findAll();
         List<Product> products = productRepository.findAll();
 
-        // product index, depot index, available, stock, offeringMode, cost, price
+        // product index, depot index, available, stock, cost, price
         Object[][] entries = {
             // Winter Tyre Set
-            {0, 0, true,  120L, OfferingMode.MANDATORY,  80.00,  120.00},
-            {0, 2, true,   45L, OfferingMode.OPT_IN,     80.00,  115.00},
-            {0, 4, false,   0L, OfferingMode.OPT_OUT,    80.00,  110.00},
+            {0, 0, true,  120L,  80.00, 120.00},
+            {0, 2, true,   45L,  80.00, 115.00},
+            {0, 4, false,   0L,  80.00, 110.00},
             // Summer Tyre Set
-            {1, 1, true,   60L, OfferingMode.MANDATORY,  75.00,  110.00},
-            {1, 3, true,   30L, OfferingMode.OPT_IN,     75.00,  105.00},
-            {1, 6, false,   0L, OfferingMode.OPT_OUT,    75.00,  100.00},
+            {1, 1, true,   60L,  75.00, 110.00},
+            {1, 3, true,   30L,  75.00, 105.00},
+            {1, 6, false,   0L,  75.00, 100.00},
             // Alloy Rim Set
-            {2, 0, true,   25L, OfferingMode.OPT_IN,    120.00,  200.00},
-            {2, 5, true,   10L, OfferingMode.OPT_OUT,   120.00,  195.00},
+            {2, 0, true,   25L, 120.00, 200.00},
+            {2, 5, true,   10L, 120.00, 195.00},
             // Annual Maintenance
-            {3, 0, true,   15L, OfferingMode.OPT_IN,    200.00,  350.00},
-            {3, 2, true,    8L, OfferingMode.OPT_OUT,   200.00,  340.00},
+            {3, 0, true,   15L, 200.00, 350.00},
+            {3, 2, true,    8L, 200.00, 340.00},
             // Brake Service
-            {4, 1, false,   0L, OfferingMode.OPT_IN,    150.00,  250.00},
-            {4, 5, true,   20L, OfferingMode.OPT_OUT,   150.00,  240.00},
+            {4, 1, false,   0L, 150.00, 250.00},
+            {4, 5, true,   20L, 150.00, 240.00},
             // Road Inspection
-            {5, 1, false,   0L, OfferingMode.OPT_IN,    100.00,  175.00},
+            {5, 1, false,   0L, 100.00, 175.00},
             // Fleet Insurance Policy
-            {6, 0, true,   50L, OfferingMode.MANDATORY,  500.00, 800.00},
-            {6, 3, true,   25L, OfferingMode.MANDATORY,  500.00, 790.00},
-            {6, 6, false,   0L, OfferingMode.OPT_IN,    500.00,  780.00},
+            {6, 0, true,   50L, 500.00, 800.00},
+            {6, 3, true,   25L, 500.00, 790.00},
+            {6, 6, false,   0L, 500.00, 780.00},
             // Third-Party Policy
-            {7, 0, true,   40L, OfferingMode.MANDATORY,  300.00, 480.00},
-            {7, 4, true,   18L, OfferingMode.OPT_IN,    300.00,  470.00},
+            {7, 0, true,   40L, 300.00, 480.00},
+            {7, 4, true,   18L, 300.00, 470.00},
         };
 
         for (Object[] e : entries) {
@@ -242,10 +243,8 @@ public class DataLoader implements CommandLineRunner {
             pd.setDepot(depot);
             pd.setAvailable((Boolean) e[2]);
             pd.setStockQuantity((Long) e[3]);
-            pd.setOfferingMode((OfferingMode) e[4]);
-            pd.setCost(BigDecimal.valueOf((Double) e[5]));
-            pd.setPrice(BigDecimal.valueOf((Double) e[6]));
-
+            pd.setCost(BigDecimal.valueOf((Double) e[4]));
+            pd.setPrice(BigDecimal.valueOf((Double) e[5]));
             productDepotRepository.save(pd);
         }
     }

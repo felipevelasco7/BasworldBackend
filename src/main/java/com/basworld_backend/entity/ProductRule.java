@@ -1,6 +1,7 @@
 package com.basworld_backend.entity;
 
 import com.basworld_backend.entity.enums.LogicalOperator;
+import com.basworld_backend.entity.enums.OfferingMode;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -49,4 +50,7 @@ public class ProductRule {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    private OfferingMode offeringMode;
 }

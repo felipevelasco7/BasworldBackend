@@ -21,7 +21,8 @@ public class ProductAvailabilityDTO {
 
     public Long stockQuantity;
     public Boolean available;
-    public String offeringMode;
+    public String status;
+    public String offeringMode; //will need to come from the service of productRule
     public BigDecimal cost;
     public BigDecimal price;
 

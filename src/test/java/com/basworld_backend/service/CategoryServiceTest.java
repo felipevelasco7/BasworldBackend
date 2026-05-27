@@ -3,6 +3,7 @@ package com.basworld_backend.service;
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.Category;
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
@@ -44,14 +45,14 @@ class CategoryServiceTest {
         category.setId(1L);
         category.setName("Electronics");
         category.setProductType(ProductType.PHYSICAL);
-        category.setActive(true);
+        category.setStatus(Status.ACTIVE);
         category.setSubcategories(new ArrayList<>());
 
         categoryDTO = new CategoryDTO();
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
         categoryDTO.setProductType(ProductType.PHYSICAL);
-        categoryDTO.setIsActive(true);
+        categoryDTO.setStatus(Status.ACTIVE);
     }
 
     @Test
@@ -131,14 +132,14 @@ class CategoryServiceTest {
         List<CategoryDTO> result = categoryService.getActiveCategories();
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getIsActive()).isTrue();
+        assertThat(result.get(0).getStatus()).isEqualTo(Status.ACTIVE);
     }
 
     @Test
     void testUpdateCategorySuccess() {
         CategoryDTO updateDTO = new CategoryDTO();
         updateDTO.setName("Updated Electronics");
-        updateDTO.setIsActive(false);
+        updateDTO.setStatus(Status.ACTIVE);
         updateDTO.setProductType(ProductType.PHYSICAL);
 
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
@@ -184,23 +185,23 @@ class CategoryServiceTest {
 
     @Test
     void testActivateCategory() {
-        category.setActive(false);
+        category.setStatus(Status.ACTIVE);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
 
         categoryService.activateCategory(1L);
 
-        assertThat(category.getActive()).isTrue();
+        assertThat(category.getStatus()).isEqualTo(Status.ACTIVE);
         verify(categoryRepository).save(category);
     }
 
     @Test
     void testDeactivateCategory() {
-        category.setActive(true);
+        category.setStatus(Status.ARCHIVED);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
 
         categoryService.deactivateCategory(1L);
 
-        assertThat(category.getActive()).isFalse();
+        assertThat(category.getStatus()).isEqualTo(Status.ARCHIVED);
         verify(categoryRepository).save(category);
     }
 
@@ -215,7 +216,7 @@ class CategoryServiceTest {
         CategoryDTO dto = new CategoryDTO();
         dto.setName("Electronics");
         dto.setProductType(ProductType.DOCUMENT);
-        dto.setIsActive(true);
+        dto.setStatus(Status.ACTIVE);
 
         categoryService.createCategory(dto);
 

@@ -1,6 +1,7 @@
 package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -22,7 +23,7 @@ public class CategoryDTO {
     @NotNull(message = "Product type is required (PHYSICAL, DOCUMENT, or SERVICE)")
     private ProductType productType;
 
-    private Boolean isActive= false;
+    private Status status;
 
     @Valid
     private List<SubcategoryDTO> subcategories;

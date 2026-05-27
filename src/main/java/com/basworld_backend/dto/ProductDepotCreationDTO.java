@@ -1,7 +1,6 @@
 package com.basworld_backend.dto;
 
-import com.basworld_backend.entity.enums.OfferingMode;
-import jakarta.validation.constraints.NotBlank;
+import com.basworld_backend.entity.enums.Status;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,16 +17,21 @@ public class ProductDepotCreationDTO {
 
     @NotNull
     private Long productId;
+
     @NotNull
     private Long depotId;
+
     @NotNull
     private Long stockQuantity;
+
     @NotNull
     private BigDecimal cost;
+
     @NotNull
     private BigDecimal price;
+
     @NotNull
     private Boolean available;
-    @NotNull
-    private OfferingMode offeringMode;
+
+    private Status status;
 }

@@ -2,6 +2,7 @@ package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.CategoryDTO;
 import com.basworld_backend.entity.enums.ProductType;
+import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.service.CategoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class CategoryControllerTest {
         categoryDTO.setId(1L);
         categoryDTO.setName("Electronics");
         categoryDTO.setProductType(ProductType.PHYSICAL);
-        categoryDTO.setIsActive(true);
+        categoryDTO.setStatus(Status.ACTIVE);
     }
 
     @Test
@@ -122,7 +123,7 @@ class CategoryControllerTest {
         updateDTO.setId(1L);
         updateDTO.setName("Updated");
         updateDTO.setProductType(ProductType.PHYSICAL);
-        updateDTO.setIsActive(false);
+        updateDTO.setStatus(Status.ARCHIVED);
 
         when(categoryService.updateCategory(1L, updateDTO)).thenReturn(updateDTO);
 

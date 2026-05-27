@@ -3,13 +3,14 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.CountryDTO;
 import com.basworld_backend.service.CountryService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/countries")
+@RequestMapping("/api/countries")
 public class CountryController {
 
     private final CountryService service;
@@ -18,9 +19,9 @@ public class CountryController {
         this.service = service;
     }
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<CountryDTO> createCountry(@Valid @RequestBody CountryDTO dto) {
-        return ResponseEntity.ok(service.createCountry(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createCountry(dto));
     }
 
     @GetMapping

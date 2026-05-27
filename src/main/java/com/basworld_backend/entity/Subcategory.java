@@ -1,5 +1,6 @@
 package com.basworld_backend.entity;
 
+import com.basworld_backend.entity.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,8 +19,8 @@ public class Subcategory {
 
     private String name;
 
-    @Column(name = "is_active")
-    private Boolean active;
+    @Enumerated(EnumType.STRING)
+    private Status status;
 
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
