@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class ProductAvailabilityDTO {
     //Going outwards, NO NEED FOR VALIDATION
-
+    public Long id;
     public Long productId ;
     public String productName;
     public String productStatus;
