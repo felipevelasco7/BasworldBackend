@@ -11,6 +11,8 @@ import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductRuleRepository;
 import com.basworld_backend.repository.RuleConditionRepository;
 import com.basworld_backend.service.ProductRuleService;
+import com.basworld_backend.service.WebSocketEventPublisher;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,6 +29,8 @@ public class ProductRuleServiceImpl implements ProductRuleService {
     private final ProductRepository productRepository;
     private final DepotRepository depotRepository;
     private final EligibilityRuleMapper ruleMapper;
+    private final WebSocketEventPublisher webSocketEventPublisher;
+
 
     public ProductRuleServiceImpl(
             ProductRuleRepository productRuleRepository,
@@ -34,13 +38,14 @@ public class ProductRuleServiceImpl implements ProductRuleService {
             ProductDepotRepository productDepotRepository,
             ProductRepository productRepository,
             DepotRepository depotRepository,
-            EligibilityRuleMapper ruleMapper) {
+            EligibilityRuleMapper ruleMapper, WebSocketEventPublisher webSocketEventPublisher) {
         this.productRuleRepository = productRuleRepository;
         this.ruleConditionRepository = ruleConditionRepository;
         this.productDepotRepository = productDepotRepository;
         this.productRepository = productRepository;
         this.depotRepository = depotRepository;
         this.ruleMapper = ruleMapper;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -81,8 +86,9 @@ public class ProductRuleServiceImpl implements ProductRuleService {
             List<RuleCondition> savedConditions = ruleConditionRepository.saveAll(conditions);
             savedRule.setConditions(savedConditions);
         }
-
-        return ruleMapper.toDTO(savedRule);
+        EligibilityRuleDTO savedDTO = ruleMapper.toDTO(savedRule);
+        webSocketEventPublisher.publishCreateEvent("ELIGIBILITY_RULE", savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -109,17 +115,6 @@ public class ProductRuleServiceImpl implements ProductRuleService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get all active eligibility rules for a specific product across all depots.
-     *
-     * DESIGN DECISION: We don't verify if the product exists.
-     * Rationale (SRP - Single Responsibility):
-     * - This method's responsibility is to return rules for a product
-     * - Verifying product existence is the concern of ProductService
-     * - Returning empty list for non-existent product is acceptable behavior
-     *
-     * This keeps the method focused and avoids tight coupling between services.
-     */
     @Override
     public List<EligibilityRuleDTO> getEligibilityRulesByProduct(Long productId) {
         return productRuleRepository.findByProductDepotIdProductIdOrderByCreatedAtDesc(productId)
@@ -128,17 +123,6 @@ public class ProductRuleServiceImpl implements ProductRuleService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get all active eligibility rules for a specific depot across all products.
-     *
-     * DESIGN DECISION: We don't verify if the depot exists.
-     * Rationale (SRP - Single Responsibility):
-     * - This method's responsibility is to return rules for a depot
-     * - Verifying depot existence is the concern of DepotService
-     * - Returning empty list for non-existent depot is acceptable behavior
-     *
-     * This keeps the method focused and avoids tight coupling between services.
-     */
     @Override
     public List<EligibilityRuleDTO> getEligibilityRulesByDepot(Long depotId) {
         return productRuleRepository.findByProductDepotIdDepotIdOrderByCreatedAtDesc(depotId)
@@ -159,22 +143,6 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         rule.setActive(ruleDTO.getActive() != null ? ruleDTO.getActive() : rule.getActive());
         rule.setDescription(ruleDTO.getDescription());
 
-        // Update conditions
-        /**
-         * DESIGN DECISION: Using clear() + addAll() instead of deleteAll()
-         *
-         * Rationale (SRP - Single Responsibility):
-         * - The ProductRule entity with @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-         *   has the responsibility to manage its conditions collection
-         * - Hibernate's orphanRemoval mechanism automatically deletes orphaned conditions
-         * - We should NOT manually delete conditions via RuleConditionRepository
-         * - This violates SRP because the repository shouldn't have to know about deletion rules
-         *
-         * By using clear() + addAll() on the managed collection:
-         * - Hibernate detects changes and automatically handles deletion
-         * - No explicit repository call needed
-         * - Single source of truth: the entity's cascade configuration
-         */
         if (ruleDTO.getConditions() != null) {
             rule.getConditions().clear();
 
@@ -193,6 +161,7 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         }
 
         ProductRule updatedRule = productRuleRepository.save(rule);
+        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(updatedRule));
         return ruleMapper.toDTO(updatedRule);
     }
 
@@ -200,6 +169,7 @@ public class ProductRuleServiceImpl implements ProductRuleService {
     public void deleteEligibilityRule(Long id) {
         ProductRule rule = verifyRuleExists(id);
         productRuleRepository.delete(rule);
+        webSocketEventPublisher.publishDeleteEvent("ELIGIBILITY_RULE", id);
     }
 
     @Override
@@ -207,6 +177,7 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         ProductRule rule = verifyRuleExists(id);
         rule.setActive(true);
         productRuleRepository.save(rule);
+        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(rule));
     }
 
     @Override
@@ -214,6 +185,7 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         ProductRule rule = verifyRuleExists(id);
         rule.setActive(false);
         productRuleRepository.save(rule);
+        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(rule));
     }
 
     // Helper methods

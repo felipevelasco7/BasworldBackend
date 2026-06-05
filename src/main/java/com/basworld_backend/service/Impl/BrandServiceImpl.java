@@ -5,6 +5,7 @@ import com.basworld_backend.entity.Brand;
 import com.basworld_backend.mapper.BrandMapper;
 import com.basworld_backend.repository.BrandRepository;
 import com.basworld_backend.service.BrandService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,10 +18,12 @@ public class BrandServiceImpl implements BrandService {
 
     private final BrandRepository brandRepository;
     private final BrandMapper brandMapper;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public BrandServiceImpl(BrandRepository brandRepository, BrandMapper brandMapper) {
+    public BrandServiceImpl(BrandRepository brandRepository, BrandMapper brandMapper, WebSocketEventPublisher webSocketEventPublisher) {
         this.brandRepository = brandRepository;
         this.brandMapper = brandMapper;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -38,6 +41,7 @@ public class BrandServiceImpl implements BrandService {
         brand.setActive(brandDTO.getActive() != null ? brandDTO.getActive() : true);
 
         Brand savedBrand = brandRepository.save(brand);
+        webSocketEventPublisher.publishUpdateEvent("BRAND", brandMapper.toDTO(savedBrand));
         return brandMapper.toDTO(savedBrand);
     }
 
@@ -78,6 +82,7 @@ public class BrandServiceImpl implements BrandService {
         brand.setActive(brandDTO.getActive() != null ? brandDTO.getActive() : brand.getActive());
 
         Brand updatedBrand = brandRepository.save(brand);
+        webSocketEventPublisher.publishUpdateEvent("BRAND", brandMapper.toDTO(updatedBrand));
         return brandMapper.toDTO(updatedBrand);
     }
 
@@ -85,6 +90,7 @@ public class BrandServiceImpl implements BrandService {
     public void deleteBrand(Long id) {
         Brand brand = verifyBrandExists(id);
         brandRepository.delete(brand);
+        webSocketEventPublisher.publishDeleteEvent("BRAND", id);
     }
 
     private Brand verifyBrandExists(Long id) {

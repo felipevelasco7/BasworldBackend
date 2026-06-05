@@ -9,6 +9,7 @@ import com.basworld_backend.repository.CountryRepository;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.service.CountryService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +25,14 @@ public class CountryServiceImpl implements CountryService {
     private final CountryMapper mapper;
     private final DepotRepository depotRepository;
     private final ProductDepotRepository productDepotRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository) {
+    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.repo = repo;
         this.mapper = mapper;
         this.depotRepository = depotRepository;
         this.productDepotRepository = productDepotRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -38,7 +41,9 @@ public class CountryServiceImpl implements CountryService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Country code already exists");
         });
         Country saved = repo.save(mapper.toEntity(dto));
-        return mapper.toDto(saved);
+        CountryDTO savedDTO = mapper.toDto(saved);
+        webSocketEventPublisher.publishCreateEvent("COUNTRY",savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -66,7 +71,10 @@ public class CountryServiceImpl implements CountryService {
         existing.setCode(dto.getCode());
         existing.setCurrency(dto.getCurrency());
         existing.setStatus(dto.getStatus());
-        return mapper.toDto(repo.save(existing));
+        Country updated = repo.save(existing);
+        CountryDTO updatedDTO = mapper.toDto(updated);
+        webSocketEventPublisher.publishUpdateEvent("COUNTRY", updatedDTO);
+        return updatedDTO;
     }
 
     @Override
@@ -83,7 +91,7 @@ public class CountryServiceImpl implements CountryService {
                 );
             }
         }
-
         repo.delete(country);
+        webSocketEventPublisher.publishDeleteEvent("COUNTRY", id);
     }
 }

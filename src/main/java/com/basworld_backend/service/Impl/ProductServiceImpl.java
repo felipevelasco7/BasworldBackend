@@ -12,6 +12,7 @@ import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.service.ProductService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,12 +27,14 @@ public class ProductServiceImpl implements ProductService {
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.categoryRepository = categoryRepository;
         this.subcategoryRepository = subcategoryRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -47,7 +50,10 @@ public class ProductServiceImpl implements ProductService {
         product.setProductType(productDTO.getProductType());
         product.setCategory(category);
         product.setSubcategory(subcategory);
-        return productMapper.toProductDTO(productRepository.save(product));
+        Product saved = productRepository.save(product);
+        ProductDTO savedDTO = productMapper.toProductDTO(saved);
+        webSocketEventPublisher.publishCreateEvent("PRODUCT", savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -64,6 +70,7 @@ public class ProductServiceImpl implements ProductService {
     public void deleteProduct(Long id) {
         Product product = verifyProductExists(id);
         productRepository.delete(product);
+        webSocketEventPublisher.publishDeleteEvent("PRODUCT", id);
     }
 
     @Override
@@ -79,7 +86,10 @@ public class ProductServiceImpl implements ProductService {
         product.setProductType(productDTO.getProductType());
         product.setCategory(category);
         product.setSubcategory(subcategory);
-        return productMapper.toProductDTO(productRepository.save(product));
+        Product updated = productRepository.save(product);
+        ProductDTO updatedDTO = productMapper.toProductDTO(updated);
+        webSocketEventPublisher.publishUpdateEvent("PRODUCT", updatedDTO);
+        return updatedDTO;
     }
 
     @Override

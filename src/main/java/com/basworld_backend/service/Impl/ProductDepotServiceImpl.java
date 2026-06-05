@@ -9,6 +9,7 @@ import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.ProductDepotService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,11 +25,13 @@ public class ProductDepotServiceImpl implements ProductDepotService {
     private final ProductDepotRepository productDepotRepository;
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public ProductDepotServiceImpl( ProductDepotRepository productDepotRepository,  DepotRepository depotRepository, ProductRepository productRepository) {
+    public ProductDepotServiceImpl(ProductDepotRepository productDepotRepository, DepotRepository depotRepository, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.productDepotRepository = productDepotRepository;
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -79,7 +82,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         ProductDepot productDepot = makeProductDepot(dto, product, depot);
 
         ProductDepot savedProductDepot = productDepotRepository.save(productDepot);
-
+        webSocketEventPublisher.publishCreateEvent("PRODUCT_DEPOT", getAvailabilityDTO(savedProductDepot));
         return getAvailabilityDTO(savedProductDepot);
     }
 
@@ -113,7 +116,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         productDepotFoundEntity.setPrice(dto.getPrice());
 
         ProductDepot savedProductDepot = productDepotRepository.save(productDepotFoundEntity);
-
+        webSocketEventPublisher.publishUpdateEvent("PRODUCT_DEPOT", getAvailabilityDTO(savedProductDepot));
         return getAvailabilityDTO(savedProductDepot);
     }
 
@@ -128,8 +131,9 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         }
 
         ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
-
         productDepotRepository.delete(productRelationToBeDeleted);
+        webSocketEventPublisher.publishDeleteEvent("PRODUCT_DEPOT", productRelationToBeDeleted.getId());
+
     }
 
     private static ProductDepot makeProductDepot(ProductDepotCreationDTO dto, Product product, Depot depot) {

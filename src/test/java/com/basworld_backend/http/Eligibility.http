@@ -1,8 +1,8 @@
 ###
 ### VARIABLES
 ###
-@host = http://localhost:8080/api
-### @host = http://145.220.72.102:8080
+### @host = http://localhost:8080/api
+@host = http://145.220.72.102:8080/api
 
 ###
 ### ========================================
@@ -15,8 +15,8 @@ POST {{host}}/brands
 Content-Type: application/json
 
 {
-  "name": "Volvo",
-  "description": "Swedish truck and heavy vehicle manufacturer",
+  "name": "Brand 1",
+  "description": "Brand 1",
   "active": true
 }
 
@@ -26,8 +26,8 @@ POST {{host}}/brands
 Content-Type: application/json
 
 {
-  "name": "Mercedes-Benz",
-  "description": "German luxury and commercial vehicles",
+  "name": "Brand 2",
+  "description": "Brand 2 description",
   "active": true
 }
 
@@ -37,8 +37,8 @@ POST {{host}}/brands
 Content-Type: application/json
 
 {
-  "name": "Scania",
-  "description": "Swedish truck manufacturer",
+  "name": "Brand 3",
+  "description": "Brand 3 description",
   "active": true
 }
 
@@ -599,11 +599,11 @@ Content-Type: application/json
 
 ###
 ### ACTIVATE ELIGIBILITY RULE
-PATCH {{host}}/eligibility-rules/7/activate
+PATCH {{host}}/eligibility-rules/1/activate
 
 ###
 ### DEACTIVATE ELIGIBILITY RULE
-PATCH {{host}}/eligibility-rules/7/deactivate
+PATCH {{host}}/eligibility-rules/1/deactivate
 ### Get ELIGIBILITY RULE
 GET {{host}}/eligibility-rules
 ###

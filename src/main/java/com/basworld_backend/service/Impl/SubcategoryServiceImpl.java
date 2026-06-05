@@ -8,6 +8,7 @@ import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.service.SubcategoryService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,12 +22,14 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     private final CategoryRepository categoryRepository;
     private final SubcategoryMapper subcategoryMapper;
     private final ProductRepository productRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public SubcategoryServiceImpl(SubcategoryRepository subcategoryRepository, CategoryRepository categoryRepository, SubcategoryMapper subcategoryMapper, ProductRepository productRepository) {
+    public SubcategoryServiceImpl(SubcategoryRepository subcategoryRepository, CategoryRepository categoryRepository, SubcategoryMapper subcategoryMapper, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.subcategoryRepository = subcategoryRepository;
         this.categoryRepository = categoryRepository;
         this.subcategoryMapper = subcategoryMapper;
         this.productRepository = productRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -36,7 +39,10 @@ public class SubcategoryServiceImpl implements SubcategoryService {
 
         Subcategory subcategory = subcategoryMapper.toSubcategory(subcategoryDTO);
         subcategory.setCategory(category);
-        return subcategoryMapper.toSubcategoryDTO(subcategoryRepository.save(subcategory));
+        Subcategory saved = subcategoryRepository.save(subcategory);
+        SubcategoryDTO savedDTO = subcategoryMapper.toSubcategoryDTO(saved);
+        webSocketEventPublisher.publishCreateEvent("SUBCATEGORY", savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -66,7 +72,10 @@ public class SubcategoryServiceImpl implements SubcategoryService {
         if (categoryChanged) {
             subcategory.setCategory(category);
         }
-        return subcategoryMapper.toSubcategoryDTO(subcategoryRepository.save(subcategory));
+        Subcategory updated = subcategoryRepository.save(subcategory);
+        SubcategoryDTO updatedDTO = subcategoryMapper.toSubcategoryDTO(updated);
+        webSocketEventPublisher.publishUpdateEvent("SUBCATEGORY", updatedDTO);
+        return updatedDTO;
     }
 
     @Override
@@ -77,6 +86,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
                     "Cannot delete subcategory '" + subcategory.getName() + "': products are assigned to it.");
         }
         subcategoryRepository.delete(subcategory);
+        webSocketEventPublisher.publishDeleteEvent("SUBCATEGORY", id);
     }
 
     private Subcategory verifyById(Long id) {

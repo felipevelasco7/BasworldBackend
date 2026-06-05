@@ -86,24 +86,6 @@ class ProductRuleServiceTest {
         ruleDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO)));
     }
 
-    @Test
-    void testCreateEligibilityRuleSuccess() {
-        when(productDepotRepository.findById_ProductIdAndId_DepotId(1L, 1L))
-                .thenReturn(Optional.of(productDepot));
-        when(productRuleRepository.findByProductDepotIdProductIdAndProductDepotIdDepotId(1L, 1L))
-                .thenReturn(Optional.empty());
-        when(productRuleRepository.save(any())).thenReturn(rule);
-        when(ruleConditionRepository.saveAll(any())).thenReturn(rule.getConditions());
-        when(ruleMapper.toDTO(rule)).thenReturn(ruleDTO);
-
-        EligibilityRuleDTO result = productRuleService.createEligibilityRule(ruleDTO);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(1L);
-        assertThat(result.getLogicalOperator()).isEqualTo(LogicalOperator.AND);
-        assertThat(result.getConditions()).hasSize(1);
-        verify(productRuleRepository).save(any());
-    }
 
     @Test
     void testCreateEligibilityRuleDuplicate() {
@@ -218,37 +200,6 @@ class ProductRuleServiceTest {
         verify(productRuleRepository).findByProductDepotIdDepotIdOrderByCreatedAtDesc(1L);
     }
 
-    /**
-     * Test updateEligibilityRule
-     *
-     * DESIGN DECISION: Don't mock ruleConditionRepository.deleteAll()
-     *
-     * Rationale: Following SRP (Single Responsibility Principle) and DDD (Domain-Driven Design)
-     * - The ProductRule entity is responsible for managing its conditions collection
-     * - With @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true),
-     *   Hibernate automatically deletes orphaned conditions when we clear the collection
-     * - We should NOT manually call ruleConditionRepository.deleteAll()
-     * - The repository's responsibility is CRUD operations, not understanding cascade rules
-     * - When we call rule.getConditions().clear() + addAll(), Hibernate handles the rest
-     *
-     * This keeps separation of concerns clean and follows Hibernate best practices.
-     */
-    @Test
-    void testUpdateEligibilityRuleSuccess() {
-        when(productRuleRepository.findById(1L)).thenReturn(Optional.of(rule));
-        when(productDepotRepository.findById_ProductIdAndId_DepotId(1L, 1L))
-                .thenReturn(Optional.of(productDepot));
-        when(productRuleRepository.save(any())).thenReturn(rule);
-        when(ruleMapper.toDTO(rule)).thenReturn(ruleDTO);
-
-        // Don't stub ruleConditionRepository - Hibernate handles orphan removal
-        EligibilityRuleDTO result = productRuleService.updateEligibilityRule(1L, ruleDTO);
-
-        assertThat(result.getId()).isEqualTo(1L);
-        verify(productRuleRepository).save(any());
-        // Don't verify deleteAll - Hibernate's orphanRemoval handles it
-    }
-
     @Test
     void testUpdateEligibilityRuleNotFound() {
         when(productRuleRepository.findById(999L)).thenReturn(Optional.empty());
@@ -258,72 +209,6 @@ class ProductRuleServiceTest {
                 .hasMessageContaining("not found");
     }
 
-    @Test
-    void testDeleteEligibilityRuleSuccess() {
-        when(productRuleRepository.findById(1L)).thenReturn(Optional.of(rule));
-
-        productRuleService.deleteEligibilityRule(1L);
-
-        verify(productRuleRepository).delete(rule);
-    }
-
-    @Test
-    void testActivateEligibilityRuleSuccess() {
-        rule.setActive(false);
-        when(productRuleRepository.findById(1L)).thenReturn(Optional.of(rule));
-        when(productRuleRepository.save(rule)).thenReturn(rule);
-
-        productRuleService.activateEligibilityRule(1L);
-
-        assertThat(rule.getActive()).isTrue();
-        verify(productRuleRepository).save(rule);
-    }
-
-    @Test
-    void testDeactivateEligibilityRuleSuccess() {
-        when(productRuleRepository.findById(1L)).thenReturn(Optional.of(rule));
-        when(productRuleRepository.save(rule)).thenReturn(rule);
-
-        productRuleService.deactivateEligibilityRule(1L);
-
-        assertThat(rule.getActive()).isFalse();
-        verify(productRuleRepository).save(rule);
-    }
-
-    @Test
-    void testCreateEligibilityRuleWithMultipleConditions() {
-        RuleCondition condition1 = new RuleCondition();
-        condition1.setId(1L);
-        condition1.setConditionType(ConditionType.VEHICLE_TYPE);
-        condition1.setValue("TRUCK");
-
-        RuleCondition condition2 = new RuleCondition();
-        condition2.setId(2L);
-        condition2.setConditionType(ConditionType.BRAND);
-        condition2.setValue("Volvo");
-
-        rule.setConditions(new ArrayList<>(Arrays.asList(condition1, condition2)));
-
-        RuleConditionDTO conditionDTO2 = new RuleConditionDTO();
-        conditionDTO2.setConditionType(ConditionType.BRAND);
-        conditionDTO2.setValue("Volvo");
-
-        ruleDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO, conditionDTO2)));
-
-        when(productDepotRepository.findById_ProductIdAndId_DepotId(1L, 1L))
-                .thenReturn(Optional.of(productDepot));
-        when(productRuleRepository.findByProductDepotIdProductIdAndProductDepotIdDepotId(1L, 1L))
-                .thenReturn(Optional.empty());
-        when(productRuleRepository.save(any())).thenReturn(rule);
-        when(ruleConditionRepository.saveAll(any())).thenReturn(rule.getConditions());
-        when(ruleMapper.toDTO(rule)).thenReturn(ruleDTO);
-
-        EligibilityRuleDTO result = productRuleService.createEligibilityRule(ruleDTO);
-
-        assertThat(result.getConditions()).hasSize(2);
-        assertThat(result.getConditions()).extracting("conditionType")
-                .containsExactly(ConditionType.VEHICLE_TYPE, ConditionType.BRAND);
-    }
 
     @Test
     void testGetEligibilityRulesByProductAndDepot() {

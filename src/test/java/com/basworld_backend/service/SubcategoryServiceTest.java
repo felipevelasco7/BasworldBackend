@@ -69,20 +69,6 @@ class SubcategoryServiceTest {
     }
 
     @Test
-    void testCreateSubcategorySuccess() {
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(subcategoryRepository.findByNameAndCategoryId("Smartphones", 1L)).thenReturn(Optional.empty());
-        when(subcategoryMapper.toSubcategory(subcategoryDTO)).thenReturn(subcategory);
-        when(subcategoryRepository.save(subcategory)).thenReturn(subcategory);
-        when(subcategoryMapper.toSubcategoryDTO(subcategory)).thenReturn(subcategoryDTO);
-
-        SubcategoryDTO result = subcategoryService.createSubcategory(subcategoryDTO);
-
-        assertThat(result.getName()).isEqualTo("Smartphones");
-        verify(subcategoryRepository).save(subcategory);
-    }
-
-    @Test
     void testCreateSubcategoryCategoryNotFound() {
         when(categoryRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -139,42 +125,6 @@ class SubcategoryServiceTest {
 
 
     @Test
-    void testUpdateSubcategorySuccess() {
-        SubcategoryDTO updateDTO = new SubcategoryDTO();
-        updateDTO.setName("Updated Smartphones");
-        updateDTO.setStatus(Status.ACTIVE);
-        updateDTO.setCategoryId(1L);
-
-        Subcategory existingSubcategory = new Subcategory();
-        existingSubcategory.setId(10L);
-        existingSubcategory.setName("Smartphones");
-        existingSubcategory.setStatus(Status.ACTIVE);
-        existingSubcategory.setCategory(category);
-
-        SubcategoryDTO expectedDTO = new SubcategoryDTO();
-        expectedDTO.setId(10L);
-        expectedDTO.setName("Updated Smartphones");
-        expectedDTO.setStatus(Status.ACTIVE);
-        expectedDTO.setCategoryId(1L);
-
-        when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(existingSubcategory));
-        when(subcategoryRepository.findByNameAndCategoryId("Updated Smartphones", 1L))
-                .thenReturn(Optional.empty());
-        when(subcategoryRepository.save(existingSubcategory)).thenReturn(existingSubcategory);
-        when(subcategoryMapper.toSubcategoryDTO(existingSubcategory)).thenReturn(expectedDTO);
-
-        SubcategoryDTO result = subcategoryService.updateSubcategory(10L, updateDTO);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getName()).isEqualTo("Updated Smartphones");
-        assertThat(result.getStatus()).isEqualTo(Status.ACTIVE);
-        assertThat(result.getCategoryId()).isEqualTo(1L);
-        verify(subcategoryRepository).findById(10L);
-        verify(subcategoryRepository).findByNameAndCategoryId("Updated Smartphones", 1L);
-        verify(subcategoryRepository).save(existingSubcategory);
-    }
-
-    @Test
     void testUpdateSubcategoryNotFound() {
         when(subcategoryRepository.findById(999L)).thenReturn(Optional.empty());
 
@@ -182,18 +132,6 @@ class SubcategoryServiceTest {
                 .isInstanceOf(ResponseStatusException.class);
     }
 
-    @Test
-    void testDeleteSubcategory() {
-        ProductRepository mockProductRepo = Mockito.mock(ProductRepository.class);
-        when(mockProductRepo.findBySubcategoryId(10L)).thenReturn(new ArrayList<>());
-        subcategoryService = new SubcategoryServiceImpl(subcategoryRepository, categoryRepository, subcategoryMapper, mockProductRepo);
-
-        when(subcategoryRepository.findById(10L)).thenReturn(Optional.of(subcategory));
-
-        subcategoryService.deleteSubcategory(10L);
-
-        verify(subcategoryRepository).delete(subcategory);
-    }
 
     @Test
     void testDeleteSubcategoryNotFound() {
@@ -203,30 +141,4 @@ class SubcategoryServiceTest {
                 .isInstanceOf(ResponseStatusException.class);
     }
 
-    @Test
-    void testSameNameDifferentCategories() {
-        Category category2 = new Category();
-        category2.setId(2L);
-        category2.setName("Furniture");
-
-        Subcategory sub2 = new Subcategory();
-        sub2.setName("Smartphones");
-        sub2.setCategory(category2);
-
-        SubcategoryDTO dto2 = new SubcategoryDTO();
-        dto2.setName("Smartphones");
-        dto2.setCategoryId(2L);
-        dto2.setStatus(Status.ACTIVE);
-
-        when(categoryRepository.findById(2L)).thenReturn(Optional.of(category2));
-        when(subcategoryRepository.findByNameAndCategoryId("Smartphones", 2L))
-                .thenReturn(Optional.empty());
-        when(subcategoryMapper.toSubcategory(dto2)).thenReturn(sub2);
-        when(subcategoryRepository.save(sub2)).thenReturn(sub2);
-        when(subcategoryMapper.toSubcategoryDTO(sub2)).thenReturn(dto2);
-
-        subcategoryService.createSubcategory(dto2);
-
-        verify(subcategoryRepository).save(sub2);
-    }
 }

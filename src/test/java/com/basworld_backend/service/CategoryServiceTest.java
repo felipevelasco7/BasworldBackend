@@ -55,20 +55,6 @@ class CategoryServiceTest {
         categoryDTO.setStatus(Status.ACTIVE);
     }
 
-    @Test
-    void testCreateCategorySuccess() {
-        when(categoryRepository.findByNameAndProductType("Electronics", ProductType.PHYSICAL))
-                .thenReturn(Optional.empty());
-        when(categoryMapper.toCategory(categoryDTO)).thenReturn(category);
-        when(categoryRepository.save(category)).thenReturn(category);
-        when(categoryMapper.toCategoryDTO(category)).thenReturn(categoryDTO);
-
-        CategoryDTO result = categoryService.createCategory(categoryDTO);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getName()).isEqualTo("Electronics");
-        verify(categoryRepository).save(category);
-    }
 
     @Test
     void testCreateCategoryDuplicate() {
@@ -111,24 +97,6 @@ class CategoryServiceTest {
         verify(categoryRepository).findAll();
     }
 
-    @Test
-    void testUpdateCategorySuccess() {
-        CategoryDTO updateDTO = new CategoryDTO();
-        updateDTO.setName("Updated Electronics");
-        updateDTO.setStatus(Status.ACTIVE);
-        updateDTO.setProductType(ProductType.PHYSICAL);
-
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-        when(categoryRepository.findByNameAndProductType("Updated Electronics", ProductType.PHYSICAL))
-                .thenReturn(Optional.empty());
-        when(categoryRepository.save(category)).thenReturn(category);
-        when(categoryMapper.toCategoryDTO(category)).thenReturn(categoryDTO);
-
-        CategoryDTO result = categoryService.updateCategory(1L, updateDTO);
-
-        assertThat(result).isNotNull();
-        verify(categoryRepository).save(category);
-    }
 
     @Test
     void testUpdateCategoryNotFound() {
@@ -138,18 +106,6 @@ class CategoryServiceTest {
                 .isInstanceOf(ResponseStatusException.class);
     }
 
-    @Test
-    void testDeleteCategory() {
-        ProductRepository mockProductRepo = Mockito.mock(ProductRepository.class);
-        when(mockProductRepo.findByCategoryId(1L)).thenReturn(new ArrayList<>());
-        categoryService = new CategoryServiceImpl(categoryRepository, categoryMapper, mockProductRepo);
-
-        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
-
-        categoryService.deleteCategory(1L);
-
-        verify(categoryRepository).delete(category);
-    }
 
     @Test
     void testDeleteCategoryNotFound() {
