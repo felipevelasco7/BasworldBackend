@@ -5,6 +5,7 @@ import com.basworld_backend.entity.Supplier;
 import com.basworld_backend.mapper.SupplierMapper;
 import com.basworld_backend.repository.SupplierRepository;
 import com.basworld_backend.service.SupplierService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,10 +18,12 @@ public class SupplierServiceImpl implements SupplierService {
 
     private final SupplierRepository supplierRepository;
     private final SupplierMapper supplierMapper;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public SupplierServiceImpl(SupplierRepository supplierRepository, SupplierMapper supplierMapper) {
+    public SupplierServiceImpl(SupplierRepository supplierRepository, SupplierMapper supplierMapper, WebSocketEventPublisher webSocketEventPublisher) {
         this.supplierRepository = supplierRepository;
         this.supplierMapper = supplierMapper;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
@@ -38,6 +41,7 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setActive(supplierDTO.getActive() != null ? supplierDTO.getActive() : true);
 
         Supplier savedSupplier = supplierRepository.save(supplier);
+        webSocketEventPublisher.publishUpdateEvent("SUPPLIER", supplierMapper.toDTO(savedSupplier));
         return supplierMapper.toDTO(savedSupplier);
     }
 
@@ -78,6 +82,7 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.setActive(supplierDTO.getActive() != null ? supplierDTO.getActive() : supplier.getActive());
 
         Supplier updatedSupplier = supplierRepository.save(supplier);
+        webSocketEventPublisher.publishUpdateEvent("SUPPLIER", supplierMapper.toDTO(updatedSupplier));
         return supplierMapper.toDTO(updatedSupplier);
     }
 
@@ -85,6 +90,7 @@ public class SupplierServiceImpl implements SupplierService {
     public void deleteSupplier(Long id) {
         Supplier supplier = verifySupplierExists(id);
         supplierRepository.delete(supplier);
+        webSocketEventPublisher.publishDeleteEvent("SUPPLIER", id);
     }
 
     private Supplier verifySupplierExists(Long id) {

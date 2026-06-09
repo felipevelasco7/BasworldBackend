@@ -8,6 +8,7 @@ import com.basworld_backend.mapper.DepotMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.service.DepotService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.http.HttpStatus;
@@ -23,21 +24,26 @@ public class DepotServiceImpl implements DepotService {
     private final DepotRepository depotRepository;
     private final DepotMapper depotMapper;
     private final ProductDepotRepository productDepotRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
     @PersistenceContext
     private EntityManager entityManager;
 
-    public DepotServiceImpl(DepotRepository repo, DepotMapper mapper, ProductDepotRepository productDepotRepository) {
+    public DepotServiceImpl(DepotRepository repo, DepotMapper mapper, ProductDepotRepository productDepotRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.depotRepository = repo;
         this.depotMapper = mapper;
         this.productDepotRepository = productDepotRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
     public DepotDTO createDepot(DepotDTO depotDTO) {
         Depot depot = depotMapper.convertToDepot(depotDTO);
         depot.setCountry(resolveCountry(depotDTO.getCountryId()));
-        return depotMapper.toDepotDTO(depotRepository.save(depot));
+        Depot saved = depotRepository.save(depot);
+        DepotDTO savedDTO = depotMapper.toDepotDTO(saved);
+        webSocketEventPublisher.publishCreateEvent("DEPOT", savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -67,7 +73,9 @@ public class DepotServiceImpl implements DepotService {
             existing.setCountry(resolveCountry(depotDTO.getCountryId()));
         }
         Depot saved = depotRepository.save(existing);
-        return depotMapper.toDepotDTO(saved);
+        DepotDTO updatedDTO = depotMapper.toDepotDTO(saved);
+        webSocketEventPublisher.publishUpdateEvent("DEPOT", updatedDTO);
+        return updatedDTO;
     }
 
     @Override
@@ -82,8 +90,8 @@ public class DepotServiceImpl implements DepotService {
                 "Cannot delete depot: products are still assigned to this depot"
             );
         }
-
         depotRepository.delete(depot);
+        webSocketEventPublisher.publishDeleteEvent("DEPOT", id);
     }
 
     private Country resolveCountry(Long countryId) {

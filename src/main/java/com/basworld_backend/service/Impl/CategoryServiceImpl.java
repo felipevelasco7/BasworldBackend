@@ -7,6 +7,7 @@ import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.service.CategoryService;
+import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,17 +20,22 @@ public class CategoryServiceImpl implements CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
     private final ProductRepository productRepository;
+    private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository, CategoryMapper categoryMapper, ProductRepository productRepository) {
+    public CategoryServiceImpl(CategoryRepository categoryRepository, CategoryMapper categoryMapper, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.categoryRepository = categoryRepository;
         this.categoryMapper = categoryMapper;
         this.productRepository = productRepository;
+        this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
     public CategoryDTO createCategory(CategoryDTO categoryDTO) {
         validateUniqueName(categoryDTO.getName(), categoryDTO.getProductType());
-        return categoryMapper.toCategoryDTO(categoryRepository.save(categoryMapper.toCategory(categoryDTO)));
+        Category saved = categoryRepository.save(categoryMapper.toCategory(categoryDTO));
+        CategoryDTO savedDTO = categoryMapper.toCategoryDTO(saved);
+        webSocketEventPublisher.publishCreateEvent("CATEGORY", savedDTO);
+        return savedDTO;
     }
 
     @Override
@@ -55,7 +61,10 @@ public class CategoryServiceImpl implements CategoryService {
         category.setName(categoryDTO.getName());
         category.setProductType(categoryDTO.getProductType());
         category.setStatus(categoryDTO.getStatus());
-        return categoryMapper.toCategoryDTO(categoryRepository.save(category));
+        Category updated = categoryRepository.save(category);
+        CategoryDTO updatedDTO = categoryMapper.toCategoryDTO(updated);
+        webSocketEventPublisher.publishUpdateEvent("CATEGORY", updatedDTO);
+        return updatedDTO;
     }
 
     @Override
@@ -66,6 +75,7 @@ public class CategoryServiceImpl implements CategoryService {
                     "Cannot delete category '" + category.getName() + "': products are assigned to it.");
         }
         categoryRepository.delete(category);
+        webSocketEventPublisher.publishDeleteEvent("CATEGORY", id);
     }
 
     private Category verifyById(Long id) {
