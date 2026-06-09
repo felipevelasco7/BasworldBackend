@@ -8,7 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name="Brands", description="Endpoint for Brand CRUD")
 @RestController
 @RequestMapping("/api/brands")
 public class BrandController {
