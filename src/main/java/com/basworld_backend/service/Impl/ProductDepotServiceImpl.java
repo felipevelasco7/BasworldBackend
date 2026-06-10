@@ -5,9 +5,11 @@ import com.basworld_backend.entity.Product;
 import com.basworld_backend.entity.Depot;
 import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.entity.ProductDepotId;
+import com.basworld_backend.mapper.AvailabilityWebhookMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.service.ProductAvailabilityWebhookService;
 import com.basworld_backend.service.ProductDepotService;
 import com.basworld_backend.service.WebSocketEventPublisher;
 import jakarta.transaction.Transactional;
@@ -26,12 +28,16 @@ public class ProductDepotServiceImpl implements ProductDepotService {
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
     private final WebSocketEventPublisher webSocketEventPublisher;
+    private final AvailabilityWebhookMapper availabilityWebhookMapper;
+    private final ProductAvailabilityWebhookService productAvailabilityWebhookService;
 
-    public ProductDepotServiceImpl(ProductDepotRepository productDepotRepository, DepotRepository depotRepository, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher) {
+    public ProductDepotServiceImpl(ProductDepotRepository productDepotRepository, DepotRepository depotRepository, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher, AvailabilityWebhookMapper availabilityWebhookMapper, ProductAvailabilityWebhookService productAvailabilityWebhookService) {
         this.productDepotRepository = productDepotRepository;
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
+        this.availabilityWebhookMapper = new AvailabilityWebhookMapper();
+        this.productAvailabilityWebhookService = productAvailabilityWebhookService;
     }
 
     @Override
@@ -82,8 +88,17 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         ProductDepot productDepot = makeProductDepot(dto, product, depot);
 
         ProductDepot savedProductDepot = productDepotRepository.save(productDepot);
-        webSocketEventPublisher.publishCreateEvent("PRODUCT_DEPOT", getAvailabilityDTO(savedProductDepot));
-        return getAvailabilityDTO(savedProductDepot);
+
+        ProductAvailabilityDTO availabilityDTO = getAvailabilityDTO(savedProductDepot);
+
+        webSocketEventPublisher.publishCreateEvent("PRODUCT_DEPOT", availabilityDTO);
+
+        AvailabilityWebhookDTO webhookDTO =
+                availabilityWebhookMapper.toWebhookDTO(availabilityDTO, "CREATED");
+
+        productAvailabilityWebhookService.sendAvailabilityCreated(webhookDTO);
+
+        return availabilityDTO;
     }
 
     @Override
@@ -116,8 +131,17 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         productDepotFoundEntity.setPrice(dto.getPrice());
 
         ProductDepot savedProductDepot = productDepotRepository.save(productDepotFoundEntity);
-        webSocketEventPublisher.publishUpdateEvent("PRODUCT_DEPOT", getAvailabilityDTO(savedProductDepot));
-        return getAvailabilityDTO(savedProductDepot);
+
+        ProductAvailabilityDTO availabilityDTO = getAvailabilityDTO(savedProductDepot);
+
+        webSocketEventPublisher.publishUpdateEvent("PRODUCT_DEPOT", availabilityDTO);
+
+        AvailabilityWebhookDTO webhookDTO =
+                availabilityWebhookMapper.toWebhookDTO(availabilityDTO, "UPDATED");
+
+        productAvailabilityWebhookService.sendAvailabilityUpdated(webhookDTO);
+
+        return availabilityDTO;
     }
 
     @Transactional
@@ -131,8 +155,17 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         }
 
         ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
+
+        ProductAvailabilityDTO availabilityDTO = getAvailabilityDTO(productRelationToBeDeleted);
+
+        AvailabilityWebhookDTO webhookDTO =
+                availabilityWebhookMapper.toWebhookDTO(availabilityDTO, "DELETED");
+
         productDepotRepository.delete(productRelationToBeDeleted);
+
         webSocketEventPublisher.publishDeleteEvent("PRODUCT_DEPOT", productRelationToBeDeleted.getId());
+
+        productAvailabilityWebhookService.sendAvailabilityDeleted(webhookDTO);
 
     }
 
