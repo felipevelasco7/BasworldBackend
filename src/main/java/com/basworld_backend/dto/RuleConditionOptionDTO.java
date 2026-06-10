@@ -1,6 +1,5 @@
 package com.basworld_backend.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,14 +9,10 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class BrandDTO {
-
+public class RuleConditionOptionDTO {
     private Long id;
-
-    @NotBlank(message = "Brand name is required")
-    private String name;
-
-    private String description;
-
-    private Boolean active = true;
+    private Long ruleConditionId;
+    private String conditionDisplayName;
+    private String value;
+    private String displayName;
 }

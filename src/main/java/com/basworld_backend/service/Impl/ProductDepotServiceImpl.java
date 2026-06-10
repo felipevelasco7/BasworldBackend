@@ -36,7 +36,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
-        this.availabilityWebhookMapper = new AvailabilityWebhookMapper();
+        this.availabilityWebhookMapper = availabilityWebhookMapper;
         this.productAvailabilityWebhookService = productAvailabilityWebhookService;
     }
 
@@ -99,17 +99,6 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         productAvailabilityWebhookService.sendAvailabilityCreated(webhookDTO);
 
         return availabilityDTO;
-    }
-
-    @Override
-    public List<ProductAvailabilityDTO> getAllAvailabilityProducts() {
-        List<ProductAvailabilityDTO> result = new ArrayList<>();
-        List<ProductDepot> productDepots = productDepotRepository.findAll();
-        for (ProductDepot productDepot : productDepots) {
-            ProductAvailabilityDTO dto = getAvailabilityDTO(productDepot);
-            result.add(dto);
-        }
-        return result;
     }
 
     @Transactional

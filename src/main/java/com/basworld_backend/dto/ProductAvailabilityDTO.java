@@ -1,6 +1,9 @@
 package com.basworld_backend.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
@@ -9,21 +12,18 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductAvailabilityDTO {
-    //Going outwards, NO NEED FOR VALIDATION
-    public Long id;
-    public Long productId ;
-    public String productName;
-    public String productStatus;
+    private Long productId;
+    private String productName;
+    private String productStatus;
 
-    public Long depotId;
-    public String depotName;
-    public String depotLocation;
+    private Long depotId;
+    private String depotName;
+    private String depotLocation;
 
-    public Long stockQuantity;
-    public Boolean available;
-    public String status;
-    public String offeringMode; //will need to come from the service of productRule
-    public BigDecimal cost;
-    public BigDecimal price;
-
+    private Long stockQuantity;
+    private Boolean available;
+    private String status;
+    private String offeringMode;
+    private BigDecimal cost;
+    private BigDecimal price;
 }

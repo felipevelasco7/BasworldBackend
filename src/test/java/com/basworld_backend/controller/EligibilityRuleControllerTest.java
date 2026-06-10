@@ -1,9 +1,9 @@
 package com.basworld_backend.controller;
 
 import com.basworld_backend.dto.EligibilityRuleDTO;
-import com.basworld_backend.dto.RuleConditionDTO;
-import com.basworld_backend.entity.enums.ConditionType;
+import com.basworld_backend.dto.RuleConditionOptionDTO;
 import com.basworld_backend.entity.enums.LogicalOperator;
+import com.basworld_backend.entity.enums.OfferingMode;
 import com.basworld_backend.service.ProductRuleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,17 +29,18 @@ class EligibilityRuleControllerTest {
 
     private EligibilityRuleController controller;
     private EligibilityRuleDTO ruleDTO;
-    private RuleConditionDTO conditionDTO;
+    private RuleConditionOptionDTO optionDTO;
 
     @BeforeEach
     void setUp() {
         controller = new EligibilityRuleController(productRuleService);
 
-        conditionDTO = new RuleConditionDTO();
-        conditionDTO.setId(1L);
-        conditionDTO.setConditionType(ConditionType.VEHICLE_TYPE);
-        conditionDTO.setValue("TRUCK");
-        conditionDTO.setDescription("Only trucks");
+        optionDTO = new RuleConditionOptionDTO();
+        optionDTO.setId(1L);
+        optionDTO.setRuleConditionId(1L);
+        optionDTO.setConditionDisplayName("Vehicle Type");
+        optionDTO.setValue("truck");
+        optionDTO.setDisplayName("Truck");
 
         ruleDTO = new EligibilityRuleDTO();
         ruleDTO.setId(1L);
@@ -48,9 +49,11 @@ class EligibilityRuleControllerTest {
         ruleDTO.setDepotId(1L);
         ruleDTO.setDepotName("Amsterdam Central");
         ruleDTO.setLogicalOperator(LogicalOperator.AND);
+        ruleDTO.setOfferingMode(OfferingMode.MANDATORY);
         ruleDTO.setDescription("Test rule");
         ruleDTO.setActive(true);
-        ruleDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO)));
+        ruleDTO.setSelectedOptionIds(new ArrayList<>(List.of(1L)));
+        ruleDTO.setSelectedOptions(new ArrayList<>(List.of(optionDTO)));
     }
 
     @Test
@@ -62,7 +65,7 @@ class EligibilityRuleControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getId()).isEqualTo(1L);
-        assertThat(response.getBody().getConditions()).hasSize(1);
+        assertThat(response.getBody().getSelectedOptions()).hasSize(1);
     }
 
     @Test
@@ -72,6 +75,47 @@ class EligibilityRuleControllerTest {
 
         assertThatThrownBy(() -> controller.createEligibilityRule(ruleDTO))
                 .isInstanceOf(ResponseStatusException.class);
+    }
+
+    @Test
+    void testGetAllEligibilityRules_noFilter() {
+        when(productRuleService.getAllEligibilityRules()).thenReturn(List.of(ruleDTO));
+
+        var response = controller.getAllEligibilityRules(null, null);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).hasSize(1);
+        verify(productRuleService).getAllEligibilityRules();
+    }
+
+    @Test
+    void testGetAllEligibilityRules_filterByProduct() {
+        when(productRuleService.getEligibilityRulesByProduct(1L)).thenReturn(List.of(ruleDTO));
+
+        var response = controller.getAllEligibilityRules(1L, null);
+
+        assertThat(response.getBody()).hasSize(1);
+        verify(productRuleService).getEligibilityRulesByProduct(1L);
+    }
+
+    @Test
+    void testGetAllEligibilityRules_filterByDepot() {
+        when(productRuleService.getEligibilityRulesByDepot(1L)).thenReturn(List.of(ruleDTO));
+
+        var response = controller.getAllEligibilityRules(null, 1L);
+
+        assertThat(response.getBody()).hasSize(1);
+        verify(productRuleService).getEligibilityRulesByDepot(1L);
+    }
+
+    @Test
+    void testGetAllEligibilityRules_filterByProductAndDepot() {
+        when(productRuleService.getEligibilityRulesByProductAndDepot(1L, 1L)).thenReturn(List.of(ruleDTO));
+
+        var response = controller.getAllEligibilityRules(1L, 1L);
+
+        assertThat(response.getBody()).hasSize(1);
+        verify(productRuleService).getEligibilityRulesByProductAndDepot(1L, 1L);
     }
 
     @Test
@@ -92,54 +136,6 @@ class EligibilityRuleControllerTest {
 
         assertThatThrownBy(() -> controller.getEligibilityRuleById(999L))
                 .isInstanceOf(ResponseStatusException.class);
-    }
-
-    @Test
-    void testGetAllEligibilityRules() {
-        when(productRuleService.getAllEligibilityRules())
-                .thenReturn(Arrays.asList(ruleDTO));
-
-        var response = controller.getAllEligibilityRules();
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0).getId()).isEqualTo(1L);
-    }
-
-    @Test
-    void testGetEligibilityRulesByProduct() {
-        when(productRuleService.getEligibilityRulesByProduct(1L))
-                .thenReturn(Arrays.asList(ruleDTO));
-
-        var response = controller.getEligibilityRulesByProduct(1L);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        verify(productRuleService).getEligibilityRulesByProduct(1L);
-    }
-
-    @Test
-    void testGetEligibilityRulesByDepot() {
-        when(productRuleService.getEligibilityRulesByDepot(1L))
-                .thenReturn(Arrays.asList(ruleDTO));
-
-        var response = controller.getEligibilityRulesByDepot(1L);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        verify(productRuleService).getEligibilityRulesByDepot(1L);
-    }
-
-    @Test
-    void testGetEligibilityRulesByProductAndDepot() {
-        when(productRuleService.getEligibilityRulesByProductAndDepot(1L, 1L))
-                .thenReturn(Arrays.asList(ruleDTO));
-
-        var response = controller.getEligibilityRulesByProductAndDepot(1L, 1L);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        verify(productRuleService).getEligibilityRulesByProductAndDepot(1L, 1L);
     }
 
     @Test
@@ -182,45 +178,29 @@ class EligibilityRuleControllerTest {
     }
 
     @Test
-    void testActivateEligibilityRule() {
-        doNothing().when(productRuleService).activateEligibilityRule(1L);
+    void testCreateEligibilityRuleWithMultipleOptions() {
+        RuleConditionOptionDTO option2 = new RuleConditionOptionDTO();
+        option2.setId(2L);
+        option2.setConditionDisplayName("Brand");
+        option2.setValue("volvo");
+        option2.setDisplayName("Volvo");
 
-        var response = controller.activateEligibilityRule(1L);
+        EligibilityRuleDTO multiOptionDTO = new EligibilityRuleDTO();
+        multiOptionDTO.setId(1L);
+        multiOptionDTO.setProductId(1L);
+        multiOptionDTO.setDepotId(1L);
+        multiOptionDTO.setLogicalOperator(LogicalOperator.AND);
+        multiOptionDTO.setOfferingMode(OfferingMode.OPT_IN);
+        multiOptionDTO.setSelectedOptionIds(new ArrayList<>(List.of(1L, 2L)));
+        multiOptionDTO.setSelectedOptions(new ArrayList<>(List.of(optionDTO, option2)));
+        multiOptionDTO.setActive(true);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        verify(productRuleService).activateEligibilityRule(1L);
-    }
+        when(productRuleService.createEligibilityRule(any())).thenReturn(multiOptionDTO);
 
-    @Test
-    void testDeactivateEligibilityRule() {
-        doNothing().when(productRuleService).deactivateEligibilityRule(1L);
-
-        var response = controller.deactivateEligibilityRule(1L);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        verify(productRuleService).deactivateEligibilityRule(1L);
-    }
-
-    @Test
-    void testCreateEligibilityRuleWithMultipleConditions() {
-        RuleConditionDTO condition2 = new RuleConditionDTO();
-        condition2.setConditionType(ConditionType.BRAND);
-        condition2.setValue("Volvo");
-
-        EligibilityRuleDTO multiConditionDTO = new EligibilityRuleDTO();
-        multiConditionDTO.setId(1L);
-        multiConditionDTO.setProductId(1L);
-        multiConditionDTO.setDepotId(1L);
-        multiConditionDTO.setLogicalOperator(LogicalOperator.AND);
-        multiConditionDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO, condition2)));
-        multiConditionDTO.setActive(true);
-
-        when(productRuleService.createEligibilityRule(any())).thenReturn(multiConditionDTO);
-
-        var response = controller.createEligibilityRule(multiConditionDTO);
+        var response = controller.createEligibilityRule(multiOptionDTO);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(response.getBody().getConditions()).hasSize(2);
+        assertThat(response.getBody().getSelectedOptions()).hasSize(2);
         assertThat(response.getBody().getLogicalOperator()).isEqualTo(LogicalOperator.AND);
     }
 }

@@ -29,18 +29,5 @@ public class ProductMapper {
         return productDTO;
     }
 
-    public Product convertToProduct(ProductDTO productDTO){
-        if (productDTO == null) {
-            return null;
-        }
-        Product product=new Product();
-        product.setName(productDTO.getName());
-        product.setDescription(productDTO.getDescription());
-        product.setStatus(productDTO.getStatus());
 
-        product.setProductType(productDTO.getProductType());
-
-
-        return product;
-    }
 }

@@ -19,6 +19,8 @@ public class DataLoader implements CommandLineRunner {
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
     private final ProductDepotRepository productDepotRepository;
+    private final RuleConditionRepository ruleConditionRepository;
+    private final RuleConditionOptionRepository ruleConditionOptionRepository;
 
     public DataLoader(
             CountryRepository countryRepository,
@@ -26,7 +28,9 @@ public class DataLoader implements CommandLineRunner {
             SubcategoryRepository subcategoryRepository,
             DepotRepository depotRepository,
             ProductRepository productRepository,
-            ProductDepotRepository productDepotRepository
+            ProductDepotRepository productDepotRepository,
+            RuleConditionRepository ruleConditionRepository,
+            RuleConditionOptionRepository ruleConditionOptionRepository
     ) {
         this.countryRepository = countryRepository;
         this.categoryRepository = categoryRepository;
@@ -34,6 +38,8 @@ public class DataLoader implements CommandLineRunner {
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
         this.productDepotRepository = productDepotRepository;
+        this.ruleConditionRepository = ruleConditionRepository;
+        this.ruleConditionOptionRepository = ruleConditionOptionRepository;
     }
 
     @Override
@@ -44,6 +50,7 @@ public class DataLoader implements CommandLineRunner {
         seedDepots();
         seedProducts();
         seedProductDepots();
+        seedRuleConditions();
     }
 
     private void seedCountries() {
@@ -90,28 +97,20 @@ public class DataLoader implements CommandLineRunner {
     private void seedSubcategories() {
         if (subcategoryRepository.count() > 0) return;
 
-        // name, category name, active
         Object[][] entries = {
-            // Tyres
             {"Truck Tyres",        "Tyres",       true},
             {"Bus Tyres",          "Tyres",       true},
             {"Off-Road Tyres",     "Tyres",       false},
-            // Rims
             {"Steel Rims",         "Rims",        true},
             {"Alloy Rims",         "Rims",        true},
-            // Batteries
             {"Lead-Acid",          "Batteries",   true},
             {"Lithium-Ion",        "Batteries",   true},
-            // Maintenance
             {"Oil & Fluids",       "Maintenance", true},
             {"Brake Service",      "Maintenance", true},
-            // Inspection
             {"Annual Check",       "Inspection",  true},
             {"Pre-Trip Check",     "Inspection",  true},
-            // Insurance
             {"Third-Party",        "Insurance",   true},
             {"Comprehensive",      "Insurance",   true},
-            // Warranty
             {"Powertrain",         "Warranty",    true},
             {"Extended Coverage",  "Warranty",    false},
         };
@@ -162,7 +161,6 @@ public class DataLoader implements CommandLineRunner {
     private void seedProducts() {
         if (productRepository.count() > 0) return;
 
-        // name, description, status, productType, category name, subcategory name
         Object[][] products = {
                 {"Winter Tyre Set 22.5\"", "Heavy-duty winter tyres for trucks.",   Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
                 {"Summer Tyre Set 22.5\"", "Standard summer tyres for trucks.",     Status.ACTIVE, ProductType.PHYSICAL, "Tyres",       "Truck Tyres"},
@@ -203,32 +201,23 @@ public class DataLoader implements CommandLineRunner {
         List<Depot> depots = depotRepository.findAll();
         List<Product> products = productRepository.findAll();
 
-        // product index, depot index, available, stock, cost, price
         Object[][] entries = {
-            // Winter Tyre Set
             {0, 0, true,  120L,  80.00, 120.00},
             {0, 2, true,   45L,  80.00, 115.00},
             {0, 4, false,   0L,  80.00, 110.00},
-            // Summer Tyre Set
             {1, 1, true,   60L,  75.00, 110.00},
             {1, 3, true,   30L,  75.00, 105.00},
             {1, 6, false,   0L,  75.00, 100.00},
-            // Alloy Rim Set
             {2, 0, true,   25L, 120.00, 200.00},
             {2, 5, true,   10L, 120.00, 195.00},
-            // Annual Maintenance
             {3, 0, true,   15L, 200.00, 350.00},
             {3, 2, true,    8L, 200.00, 340.00},
-            // Brake Service
             {4, 1, false,   0L, 150.00, 250.00},
             {4, 5, true,   20L, 150.00, 240.00},
-            // Road Inspection
             {5, 1, false,   0L, 100.00, 175.00},
-            // Fleet Insurance Policy
             {6, 0, true,   50L, 500.00, 800.00},
             {6, 3, true,   25L, 500.00, 790.00},
             {6, 6, false,   0L, 500.00, 780.00},
-            // Third-Party Policy
             {7, 0, true,   40L, 300.00, 480.00},
             {7, 4, true,   18L, 300.00, 470.00},
         };
@@ -246,6 +235,51 @@ public class DataLoader implements CommandLineRunner {
             pd.setCost(BigDecimal.valueOf((Double) e[4]));
             pd.setPrice(BigDecimal.valueOf((Double) e[5]));
             productDepotRepository.save(pd);
+        }
+    }
+
+    private void seedRuleConditions() {
+        if (ruleConditionRepository.count() > 0) return;
+
+        seedCondition("Brand", new String[][]{
+                {"volvo",        "Volvo"},
+                {"daf",          "DAF"},
+                {"scania",       "Scania"},
+                {"man",          "MAN"},
+                {"mercedes",     "Mercedes-Benz"},
+                {"iveco",        "Iveco"},
+                {"renault",      "Renault Trucks"},
+                {"ford",         "Ford Trucks"},
+        });
+
+        seedCondition("Supplier", new String[][]{
+                {"tyre_pro",    "TyrePro Europe"},
+                {"fleet_nl",    "FleetSupply NL"},
+                {"euro_truck",  "EuroTruck Parts"},
+                {"roadmaster",  "RoadMaster Supply"},
+                {"heavyduty",   "HeavyDuty Direct"},
+        });
+
+        seedCondition("Vehicle Type", new String[][]{
+                {"light_commercial",  "Light Commercial Vehicle"},
+                {"truck",             "Truck"},
+                {"tractorhead",       "Tractorhead"},
+                {"trailer",           "Trailer"},
+                {"construction",      "Construction Equipment"},
+        });
+    }
+
+    private void seedCondition(String displayName, String[][] options) {
+        RuleCondition condition = new RuleCondition();
+        condition.setDisplayName(displayName);
+        RuleCondition saved = ruleConditionRepository.save(condition);
+
+        for (String[] opt : options) {
+            RuleConditionOption option = new RuleConditionOption();
+            option.setRuleCondition(saved);
+            option.setValue(opt[0]);
+            option.setDisplayName(opt[1]);
+            ruleConditionOptionRepository.save(option);
         }
     }
 }

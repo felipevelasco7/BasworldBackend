@@ -1,14 +1,13 @@
 package com.basworld_backend.service;
 
 import com.basworld_backend.dto.EligibilityRuleDTO;
-import com.basworld_backend.dto.RuleConditionDTO;
+import com.basworld_backend.dto.RuleConditionOptionDTO;
 import com.basworld_backend.entity.*;
-import com.basworld_backend.entity.enums.ConditionType;
 import com.basworld_backend.entity.enums.LogicalOperator;
 import com.basworld_backend.mapper.EligibilityRuleMapper;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRuleRepository;
-import com.basworld_backend.repository.RuleConditionRepository;
+import com.basworld_backend.repository.RuleConditionOptionRepository;
 import com.basworld_backend.service.Impl.ProductRuleServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,7 @@ class ProductRuleServiceTest {
     private ProductRuleRepository productRuleRepository;
 
     @Mock
-    private RuleConditionRepository ruleConditionRepository;
+    private RuleConditionOptionRepository ruleConditionOptionRepository;
 
     @Mock
     private ProductDepotRepository productDepotRepository;
@@ -45,36 +44,37 @@ class ProductRuleServiceTest {
     private ProductRule rule;
     private ProductDepot productDepot;
     private EligibilityRuleDTO ruleDTO;
-    private RuleConditionDTO conditionDTO;
+    private RuleConditionOptionDTO optionDTO;
 
     @BeforeEach
     void setUp() {
-        // Setup ProductDepot
         productDepot = new ProductDepot();
         productDepot.setId(new ProductDepotId(1L, 1L));
 
-        // Setup conditions
         RuleCondition condition = new RuleCondition();
         condition.setId(1L);
-        condition.setConditionType(ConditionType.VEHICLE_TYPE);
-        condition.setValue("TRUCK");
-        condition.setDescription("Only trucks");
+        condition.setDisplayName("Vehicle Type");
 
-        // Setup ProductRule
+        RuleConditionOption option = new RuleConditionOption();
+        option.setId(1L);
+        option.setRuleCondition(condition);
+        option.setValue("truck");
+        option.setDisplayName("Truck");
+
         rule = new ProductRule();
         rule.setId(1L);
         rule.setProductDepot(productDepot);
         rule.setLogicalOperator(LogicalOperator.AND);
         rule.setActive(true);
         rule.setDescription("Test rule");
-        rule.setConditions(new ArrayList<>(Arrays.asList(condition)));
+        rule.setSelectedOptions(new ArrayList<>(List.of(option)));
 
-        // Setup DTOs
-        conditionDTO = new RuleConditionDTO();
-        conditionDTO.setId(1L);
-        conditionDTO.setConditionType(ConditionType.VEHICLE_TYPE);
-        conditionDTO.setValue("TRUCK");
-        conditionDTO.setDescription("Only trucks");
+        optionDTO = new RuleConditionOptionDTO();
+        optionDTO.setId(1L);
+        optionDTO.setRuleConditionId(1L);
+        optionDTO.setConditionDisplayName("Vehicle Type");
+        optionDTO.setValue("truck");
+        optionDTO.setDisplayName("Truck");
 
         ruleDTO = new EligibilityRuleDTO();
         ruleDTO.setId(1L);
@@ -83,9 +83,9 @@ class ProductRuleServiceTest {
         ruleDTO.setLogicalOperator(LogicalOperator.AND);
         ruleDTO.setDescription("Test rule");
         ruleDTO.setActive(true);
-        ruleDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO)));
+        ruleDTO.setSelectedOptionIds(new ArrayList<>(List.of(1L)));
+        ruleDTO.setSelectedOptions(new ArrayList<>(List.of(optionDTO)));
     }
-
 
     @Test
     void testCreateEligibilityRuleDuplicate() {
@@ -109,7 +109,7 @@ class ProductRuleServiceTest {
         EligibilityRuleDTO invalidDTO = new EligibilityRuleDTO();
         invalidDTO.setProductId(999L);
         invalidDTO.setDepotId(999L);
-        invalidDTO.setConditions(new ArrayList<>(Arrays.asList(conditionDTO)));
+        invalidDTO.setSelectedOptionIds(new ArrayList<>(List.of(1L)));
 
         assertThatThrownBy(() -> productRuleService.createEligibilityRule(invalidDTO))
                 .isInstanceOf(ResponseStatusException.class)
@@ -148,24 +148,10 @@ class ProductRuleServiceTest {
         assertThat(result.getFirst().getId()).isEqualTo(1L);
     }
 
-    /**
-     * Test getEligibilityRulesByProduct
-     *
-     * DESIGN DECISION: We don't verify product exists
-     *
-     * Rationale: Following SRP (Single Responsibility Principle)
-     * - This service's responsibility is to manage eligibility rules
-     * - Verifying product existence belongs to ProductService
-     * - Returning an empty list for non-existent product is valid behavior
-     * - This avoids tight coupling between services
-     *
-     * Therefore, we only need to stub the repository call that actually returns rules.
-     */
     @Test
     void testGetEligibilityRulesByProduct() {
-        // Only stub the method that's actually called
         when(productRuleRepository.findByProductDepotIdProductIdOrderByCreatedAtDesc(1L))
-                .thenReturn(Arrays.asList(rule));
+                .thenReturn(List.of(rule));
         when(ruleMapper.toDTO(rule)).thenReturn(ruleDTO);
 
         List<EligibilityRuleDTO> result = productRuleService.getEligibilityRulesByProduct(1L);
@@ -174,24 +160,10 @@ class ProductRuleServiceTest {
         verify(productRuleRepository).findByProductDepotIdProductIdOrderByCreatedAtDesc(1L);
     }
 
-    /**
-     * Test getEligibilityRulesByDepot
-     *
-     * DESIGN DECISION: We don't verify depot exists
-     *
-     * Rationale: Following SRP (Single Responsibility Principle)
-     * - This service's responsibility is to manage eligibility rules
-     * - Verifying depot existence belongs to DepotService
-     * - Returning an empty list for non-existent depot is valid behavior
-     * - This avoids tight coupling between services
-     *
-     * Therefore, we only need to stub the repository call that actually returns rules.
-     */
     @Test
     void testGetEligibilityRulesByDepot() {
-        // Only stub the method that's actually called
         when(productRuleRepository.findByProductDepotIdDepotIdOrderByCreatedAtDesc(1L))
-                .thenReturn(Arrays.asList(rule));
+                .thenReturn(List.of(rule));
         when(ruleMapper.toDTO(rule)).thenReturn(ruleDTO);
 
         List<EligibilityRuleDTO> result = productRuleService.getEligibilityRulesByDepot(1L);
@@ -208,7 +180,6 @@ class ProductRuleServiceTest {
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("not found");
     }
-
 
     @Test
     void testGetEligibilityRulesByProductAndDepot() {

@@ -1,7 +1,7 @@
 package com.basworld_backend.dto;
 
 import com.basworld_backend.entity.enums.LogicalOperator;
-import jakarta.validation.Valid;
+import com.basworld_backend.entity.enums.OfferingMode;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -31,9 +31,13 @@ public class EligibilityRuleDTO {
     @NotNull(message = "Logical operator is required")
     private LogicalOperator logicalOperator = LogicalOperator.AND;
 
-    @NotEmpty(message = "At least one condition is required")
-    @Valid
-    private List<RuleConditionDTO> conditions;
+    @NotNull(message = "Offering mode is required")
+    private OfferingMode offeringMode;
+
+    @NotEmpty(message = "At least one condition option must be selected")
+    private List<Long> selectedOptionIds;
+
+    private List<RuleConditionOptionDTO> selectedOptions;
 
     private String description;
 

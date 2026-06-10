@@ -41,8 +41,13 @@ public class ProductRule {
     @Column(length = 1000)
     private String description;
 
-    @OneToMany(mappedBy = "rule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RuleCondition> conditions = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(
+            name = "product_rule_selected_options",
+            joinColumns = @JoinColumn(name = "rule_id"),
+            inverseJoinColumns = @JoinColumn(name = "condition_option_id")
+    )
+    private List<RuleConditionOption> selectedOptions = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)
