@@ -2,6 +2,7 @@ package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.EligibilityRuleDTO;
 import com.basworld_backend.entity.ProductRule;
+import com.basworld_backend.entity.enums.LogicalOperator;
 import org.springframework.stereotype.Component;
 
 import java.util.stream.Collectors;
@@ -33,6 +34,7 @@ public class EligibilityRuleMapper {
         }
 
         dto.setLogicalOperator(rule.getLogicalOperator());
+        dto.setWithinGroupLogicalOperator(LogicalOperator.OR);
         dto.setActive(rule.getActive());
         dto.setDescription(rule.getDescription());
         dto.setOfferingMode(rule.getOfferingMode());

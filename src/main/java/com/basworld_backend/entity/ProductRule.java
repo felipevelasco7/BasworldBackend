@@ -31,6 +31,8 @@ public class ProductRule {
     })
     private ProductDepot productDepot;
 
+    // Governs how condition GROUPS are combined (e.g. Brand-group AND VehicleType-group).
+    // Within a single group, selected options are always OR'd (hardcoded — not stored).
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LogicalOperator logicalOperator = LogicalOperator.AND;

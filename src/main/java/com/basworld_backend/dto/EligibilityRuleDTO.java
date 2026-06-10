@@ -31,6 +31,10 @@ public class EligibilityRuleDTO {
     @NotNull(message = "Logical operator is required")
     private LogicalOperator logicalOperator = LogicalOperator.AND;
 
+    // Always OR — options within the same condition group are always OR'd.
+    // Not user-configurable; set by the server on every response.
+    private LogicalOperator withinGroupLogicalOperator = LogicalOperator.OR;
+
     @NotNull(message = "Offering mode is required")
     private OfferingMode offeringMode;
 
