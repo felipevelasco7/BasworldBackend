@@ -41,6 +41,7 @@ public class ProductDepotServiceImpl implements ProductDepotService {
     }
 
     @Override
+    @Transactional
     public List<ProductAvailabilityDTO> getFilteredAvailabilityProducts(ProductFilterDTO filter) {
         List<ProductDepot> productDepots = productDepotRepository.findAll();
 
@@ -190,6 +191,17 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         dto.setStatus(productDepot.getStatus() != null ? productDepot.getStatus().name() : null);
         dto.setPrice(productDepot.getPrice());
         dto.setCost(productDepot.getCost());
+
+        if (productDepot.getEligibilityRules() != null) {
+            productDepot.getEligibilityRules().stream()
+                    .findFirst()
+                    .ifPresent(rule -> {
+                        if (rule.getOfferingMode() != null) {
+                            dto.setOfferingMode(rule.getOfferingMode().name());
+                        }
+                    });
+        }
+
         return dto;
     }
 }
