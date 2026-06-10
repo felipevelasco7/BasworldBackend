@@ -7,6 +7,8 @@ import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name="Products")
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
@@ -26,11 +29,13 @@ public class ProductController {
         this.filterOptionsService = filterOptionsService;
     }
 
+    @Operation(summary = "Create product", description = "Used to create a product")
     @PostMapping
     public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody ProductDTO productDTO) {
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.createProduct(productDTO));
     }
 
+    @Operation(summary = "Fetch products", description = "Used to grab a list of existing products")
     @GetMapping
     public ResponseEntity<List<ProductDTO>> getAllProducts(
             @RequestParam(required = false) String name,
@@ -53,21 +58,25 @@ public class ProductController {
         return ResponseEntity.ok(productService.getFilteredProducts(filterDTO));
     }
 
+    @Operation(summary = "Fetch product filter options", description = "Used to grab product filter options")
     @GetMapping("/filteroptions")
     public ResponseEntity<ProductFilterOptionsDTO> getProductFilterOptions() {
         return ResponseEntity.ok(filterOptionsService.getFilterOptions());
     }
 
+    @Operation(summary = "Fetch a specific product", description = "Used to grab a specific product")
     @GetMapping("/{id}")
     public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
     }
 
+    @Operation(summary = "Edit product", description = "Used to change a product")
     @PutMapping("/{id}")
     public ResponseEntity<ProductDTO> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDTO productDTO) {
         return ResponseEntity.ok(productService.updateProduct(id, productDTO));
     }
 
+    @Operation(summary = "Delete product", description = "Used to delete a product")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
