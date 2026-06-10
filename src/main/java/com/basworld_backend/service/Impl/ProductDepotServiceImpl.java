@@ -9,6 +9,7 @@ import com.basworld_backend.mapper.AvailabilityWebhookMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.ProductRuleRepository;
 import com.basworld_backend.service.ProductAvailabilityWebhookService;
 import com.basworld_backend.service.ProductDepotService;
 import com.basworld_backend.service.WebSocketEventPublisher;
@@ -27,14 +28,16 @@ public class ProductDepotServiceImpl implements ProductDepotService {
     private final ProductDepotRepository productDepotRepository;
     private final DepotRepository depotRepository;
     private final ProductRepository productRepository;
+    private final ProductRuleRepository productRuleRepository;
     private final WebSocketEventPublisher webSocketEventPublisher;
     private final AvailabilityWebhookMapper availabilityWebhookMapper;
     private final ProductAvailabilityWebhookService productAvailabilityWebhookService;
 
-    public ProductDepotServiceImpl(ProductDepotRepository productDepotRepository, DepotRepository depotRepository, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher, AvailabilityWebhookMapper availabilityWebhookMapper, ProductAvailabilityWebhookService productAvailabilityWebhookService) {
+    public ProductDepotServiceImpl(ProductDepotRepository productDepotRepository, DepotRepository depotRepository, ProductRepository productRepository, ProductRuleRepository productRuleRepository, WebSocketEventPublisher webSocketEventPublisher, AvailabilityWebhookMapper availabilityWebhookMapper, ProductAvailabilityWebhookService productAvailabilityWebhookService) {
         this.productDepotRepository = productDepotRepository;
         this.depotRepository = depotRepository;
         this.productRepository = productRepository;
+        this.productRuleRepository = productRuleRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
         this.availabilityWebhookMapper = availabilityWebhookMapper;
         this.productAvailabilityWebhookService = productAvailabilityWebhookService;
@@ -145,6 +148,15 @@ public class ProductDepotServiceImpl implements ProductDepotService {
         }
 
         ProductDepot productRelationToBeDeleted = productDepotRelationToBeDeleted.get();
+        long eligibilityRules = productRuleRepository.countByProductDepotIdProductIdAndProductDepotIdDepotId(productId, depotId);
+        if (eligibilityRules > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete product availability for product '" + productRelationToBeDeleted.getProduct().getName()
+                            + "' in depot '" + productRelationToBeDeleted.getDepot().getName() + "': "
+                            + eligibilityRules + " eligibility rule(s) depend on it. Delete those rules first."
+            );
+        }
 
         ProductAvailabilityDTO availabilityDTO = getAvailabilityDTO(productRelationToBeDeleted);
 

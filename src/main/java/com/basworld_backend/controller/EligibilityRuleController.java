@@ -3,6 +3,7 @@ package com.basworld_backend.controller;
 import com.basworld_backend.dto.EligibilityRuleDTO;
 import com.basworld_backend.service.ProductRuleService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,7 +32,9 @@ public class EligibilityRuleController {
     @Operation(summary = "Fetch eligibility rules", description = "Optionally filter by productId and/or depotId")
     @GetMapping
     public ResponseEntity<List<EligibilityRuleDTO>> getAllEligibilityRules(
+            @Parameter(description = "Filter by product ID", example = "1")
             @RequestParam(required = false) Long productId,
+            @Parameter(description = "Filter by depot ID", example = "3")
             @RequestParam(required = false) Long depotId) {
         if (productId != null && depotId != null) {
             return ResponseEntity.ok(productRuleService.getEligibilityRulesByProductAndDepot(productId, depotId));

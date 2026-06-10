@@ -8,6 +8,7 @@ import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.service.FilterOptionsService;
 import com.basworld_backend.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -38,12 +39,19 @@ public class ProductController {
     @Operation(summary = "Fetch products", description = "Used to grab a list of existing products")
     @GetMapping
     public ResponseEntity<List<ProductDTO>> getAllProducts(
+            @Parameter(description = "Filter by product name", example = "Volvo")
             @RequestParam(required = false) String name,
+            @Parameter(description = "Filter by category name", example = "Trucks")
             @RequestParam(required = false) String categoryName,
+            @Parameter(description = "Filter by subcategory name", example = "Tractor units")
             @RequestParam(required = false) String subcategoryName,
+            @Parameter(description = "Filter by category ID", example = "1")
             @RequestParam(required = false) Long categoryId,
+            @Parameter(description = "Filter by subcategory ID", example = "2")
             @RequestParam(required = false) Long subcategoryId,
+            @Parameter(description = "Filter by product type", example = "PHYSICAL")
             @RequestParam(required = false) ProductType productType,
+            @Parameter(description = "Filter by product status", example = "ACTIVE")
             @RequestParam(required = false) Status status) {
 
         ProductFilterDTO filterDTO = new ProductFilterDTO();

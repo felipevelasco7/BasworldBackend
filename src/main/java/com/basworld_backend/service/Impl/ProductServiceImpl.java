@@ -8,6 +8,7 @@ import com.basworld_backend.entity.Subcategory;
 import com.basworld_backend.entity.enums.Status;
 import com.basworld_backend.mapper.ProductMapper;
 import com.basworld_backend.repository.CategoryRepository;
+import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.repository.ProductRepository;
 import com.basworld_backend.repository.ProductSpecification;
 import com.basworld_backend.repository.SubcategoryRepository;
@@ -27,13 +28,15 @@ public class ProductServiceImpl implements ProductService {
     private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
+    private final ProductDepotRepository productDepotRepository;
     private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository, WebSocketEventPublisher webSocketEventPublisher) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository, SubcategoryRepository subcategoryRepository, ProductDepotRepository productDepotRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.categoryRepository = categoryRepository;
         this.subcategoryRepository = subcategoryRepository;
+        this.productDepotRepository = productDepotRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
@@ -69,6 +72,14 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void deleteProduct(Long id) {
         Product product = verifyProductExists(id);
+        long assignedDepots = productDepotRepository.countById_ProductId(id);
+        if (assignedDepots > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete product '" + product.getName() + "': it is assigned to " + assignedDepots
+                            + " depot(s). Remove the product availability records first."
+            );
+        }
         productRepository.delete(product);
         webSocketEventPublisher.publishDeleteEvent("PRODUCT", id);
     }

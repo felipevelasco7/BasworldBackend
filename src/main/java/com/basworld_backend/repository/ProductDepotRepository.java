@@ -12,5 +12,8 @@ import java.util.Optional;
 public interface ProductDepotRepository extends JpaRepository<ProductDepot, ProductDepotId> {
     List<ProductDepot> findById_DepotId(Long depotId);
     List<ProductDepot> findById_ProductId(Long productId);
-    Optional<ProductDepot> findById_ProductIdAndId_DepotId(Long productId, Long depotId);}
+    Optional<ProductDepot> findById_ProductIdAndId_DepotId(Long productId, Long depotId);
+    long countById_DepotId(Long depotId);
+    long countById_ProductId(Long productId);
+}
 

@@ -6,6 +6,7 @@ import com.basworld_backend.entity.enums.ProductType;
 import com.basworld_backend.mapper.CategoryMapper;
 import com.basworld_backend.repository.CategoryRepository;
 import com.basworld_backend.repository.ProductRepository;
+import com.basworld_backend.repository.SubcategoryRepository;
 import com.basworld_backend.service.CategoryService;
 import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -20,12 +21,14 @@ public class CategoryServiceImpl implements CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
     private final ProductRepository productRepository;
+    private final SubcategoryRepository subcategoryRepository;
     private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public CategoryServiceImpl(CategoryRepository categoryRepository, CategoryMapper categoryMapper, ProductRepository productRepository, WebSocketEventPublisher webSocketEventPublisher) {
+    public CategoryServiceImpl(CategoryRepository categoryRepository, CategoryMapper categoryMapper, ProductRepository productRepository, SubcategoryRepository subcategoryRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.categoryRepository = categoryRepository;
         this.categoryMapper = categoryMapper;
         this.productRepository = productRepository;
+        this.subcategoryRepository = subcategoryRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
@@ -70,9 +73,17 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void deleteCategory(Long id) {
         Category category = verifyById(id);
-        if (!productRepository.findByCategoryId(id).isEmpty()) {
+        long assignedProducts = productRepository.findByCategoryId(id).size();
+        if (assignedProducts > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cannot delete category '" + category.getName() + "': products are assigned to it.");
+                    "Cannot delete category '" + category.getName() + "': " + assignedProducts
+                            + " product(s) are assigned to it. Move or delete those products first.");
+        }
+        long assignedSubcategories = subcategoryRepository.countByCategoryId(id);
+        if (assignedSubcategories > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot delete category '" + category.getName() + "': " + assignedSubcategories
+                            + " subcategory/subcategories are assigned to it. Delete those subcategories first.");
         }
         categoryRepository.delete(category);
         webSocketEventPublisher.publishDeleteEvent("CATEGORY", id);

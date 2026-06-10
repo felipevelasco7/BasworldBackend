@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface SubcategoryRepository extends JpaRepository<Subcategory, Long> {
     Optional<Subcategory> findByNameAndCategoryId(String name, Long categoryId);
+    long countByCategoryId(Long categoryId);
 }

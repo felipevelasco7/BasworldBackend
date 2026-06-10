@@ -3,7 +3,6 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.DepotDTO;
 import com.basworld_backend.entity.Country;
 import com.basworld_backend.entity.Depot;
-import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.mapper.DepotMapper;
 import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductDepotRepository;
@@ -82,12 +81,12 @@ public class DepotServiceImpl implements DepotService {
     public void deleteDepot(Long id) {
         Depot depot = depotRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Depot not found"));
-        
-        List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(id);
-        if (!productDepots.isEmpty()) {
+        long assignedProducts = productDepotRepository.countById_DepotId(id);
+        if (assignedProducts > 0) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Cannot delete depot: products are still assigned to this depot"
+                "Cannot delete depot '" + depot.getName() + "': " + assignedProducts
+                        + " product(s) are assigned to it. Remove the product availability records first."
             );
         }
         depotRepository.delete(depot);
