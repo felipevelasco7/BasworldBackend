@@ -31,6 +31,8 @@ public class ProductRule {
     })
     private ProductDepot productDepot;
 
+    // Governs how condition GROUPS are combined (e.g. Brand-group AND VehicleType-group).
+    // Within a single group, selected options are always OR'd (hardcoded — not stored).
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LogicalOperator logicalOperator = LogicalOperator.AND;
@@ -41,8 +43,13 @@ public class ProductRule {
     @Column(length = 1000)
     private String description;
 
-    @OneToMany(mappedBy = "rule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RuleCondition> conditions = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(
+            name = "product_rule_selected_options",
+            joinColumns = @JoinColumn(name = "rule_id"),
+            inverseJoinColumns = @JoinColumn(name = "condition_option_id")
+    )
+    private List<RuleConditionOption> selectedOptions = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)

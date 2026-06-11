@@ -1,37 +1,39 @@
 package com.basworld_backend.mapper;
 
 import com.basworld_backend.dto.RuleConditionDTO;
+import com.basworld_backend.dto.RuleConditionOptionDTO;
 import com.basworld_backend.entity.RuleCondition;
+import com.basworld_backend.entity.RuleConditionOption;
 import org.springframework.stereotype.Component;
+
+import java.util.stream.Collectors;
 
 @Component
 public class RuleConditionMapper {
 
     public RuleConditionDTO toDTO(RuleCondition condition) {
-        if (condition == null) {
-            return null;
-        }
-
+        if (condition == null) return null;
         RuleConditionDTO dto = new RuleConditionDTO();
         dto.setId(condition.getId());
-        dto.setConditionType(condition.getConditionType());
-        dto.setValue(condition.getValue());
-        dto.setDescription(condition.getDescription());
-
+        dto.setDisplayName(condition.getDisplayName());
+        if (condition.getOptions() != null) {
+            dto.setOptions(condition.getOptions().stream()
+                    .map(this::toOptionDTO)
+                    .collect(Collectors.toList()));
+        }
         return dto;
     }
 
-    public RuleCondition toEntity(RuleConditionDTO dto) {
-        if (dto == null) {
-            return null;
+    public RuleConditionOptionDTO toOptionDTO(RuleConditionOption option) {
+        if (option == null) return null;
+        RuleConditionOptionDTO dto = new RuleConditionOptionDTO();
+        dto.setId(option.getId());
+        dto.setValue(option.getValue());
+        dto.setDisplayName(option.getDisplayName());
+        if (option.getRuleCondition() != null) {
+            dto.setRuleConditionId(option.getRuleCondition().getId());
+            dto.setConditionDisplayName(option.getRuleCondition().getDisplayName());
         }
-
-        RuleCondition condition = new RuleCondition();
-        condition.setId(dto.getId());
-        condition.setConditionType(dto.getConditionType());
-        condition.setValue(dto.getValue());
-        condition.setDescription(dto.getDescription());
-
-        return condition;
+        return dto;
     }
 }

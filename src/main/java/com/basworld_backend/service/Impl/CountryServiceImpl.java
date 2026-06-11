@@ -2,12 +2,9 @@ package com.basworld_backend.service.Impl;
 
 import com.basworld_backend.dto.CountryDTO;
 import com.basworld_backend.entity.Country;
-import com.basworld_backend.entity.Depot;
-import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.mapper.CountryMapper;
 import com.basworld_backend.repository.CountryRepository;
 import com.basworld_backend.repository.DepotRepository;
-import com.basworld_backend.repository.ProductDepotRepository;
 import com.basworld_backend.service.CountryService;
 import com.basworld_backend.service.WebSocketEventPublisher;
 import org.springframework.http.HttpStatus;
@@ -24,14 +21,12 @@ public class CountryServiceImpl implements CountryService {
     private final CountryRepository repo;
     private final CountryMapper mapper;
     private final DepotRepository depotRepository;
-    private final ProductDepotRepository productDepotRepository;
     private final WebSocketEventPublisher webSocketEventPublisher;
 
-    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper, DepotRepository depotRepository, ProductDepotRepository productDepotRepository, WebSocketEventPublisher webSocketEventPublisher) {
+    public CountryServiceImpl(CountryRepository repo, CountryMapper mapper, DepotRepository depotRepository, WebSocketEventPublisher webSocketEventPublisher) {
         this.repo = repo;
         this.mapper = mapper;
         this.depotRepository = depotRepository;
-        this.productDepotRepository = productDepotRepository;
         this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
@@ -81,15 +76,13 @@ public class CountryServiceImpl implements CountryService {
     public void deleteCountry(Long id) {
         Country country = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Country not found"));
         
-        List<Depot> depots = depotRepository.findByCountryId(id);
-        for (Depot depot : depots) {
-            List<ProductDepot> productDepots = productDepotRepository.findById_DepotId(depot.getId());
-            if (!productDepots.isEmpty()) {
-                throw new ResponseStatusException(
+        long assignedDepots = depotRepository.countByCountryId(id);
+        if (assignedDepots > 0) {
+            throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot delete country: products are still assigned to its depots"
-                );
-            }
+                    "Cannot delete country '" + country.getName() + "': " + assignedDepots
+                            + " depot(s) are assigned to it. Delete or move the depots first."
+            );
         }
         repo.delete(country);
         webSocketEventPublisher.publishDeleteEvent("COUNTRY", id);

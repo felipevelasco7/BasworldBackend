@@ -1,6 +1,10 @@
 package com.basworld_backend.dto;
 
-import lombok.*;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 
@@ -9,21 +13,30 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductAvailabilityDTO {
-    //Going outwards, NO NEED FOR VALIDATION
-    public Long id;
-    public Long productId ;
-    public String productName;
-    public String productStatus;
+    @Schema(example = "1")
+    private Long productId;
+    @Schema(example = "Volvo FH 500")
+    private String productName;
+    @Schema(example = "ACTIVE")
+    private String productStatus;
 
-    public Long depotId;
-    public String depotName;
-    public String depotLocation;
+    @Schema(example = "3")
+    private Long depotId;
+    @Schema(example = "Veghel Depot")
+    private String depotName;
+    @Schema(example = "Veghel, Netherlands")
+    private String depotLocation;
 
-    public Long stockQuantity;
-    public Boolean available;
-    public String status;
-    public String offeringMode; //will need to come from the service of productRule
-    public BigDecimal cost;
-    public BigDecimal price;
-
+    @Schema(example = "12")
+    private Long stockQuantity;
+    @Schema(example = "true")
+    private Boolean available;
+    @Schema(example = "ACTIVE")
+    private String status;
+    @Schema(example = "SALE")
+    private String offeringMode;
+    @Schema(example = "95000.00")
+    private BigDecimal cost;
+    @Schema(example = "119000.00")
+    private BigDecimal price;
 }

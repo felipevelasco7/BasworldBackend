@@ -3,16 +3,14 @@ package com.basworld_backend.service.Impl;
 import com.basworld_backend.dto.EligibilityRuleDTO;
 import com.basworld_backend.entity.ProductDepot;
 import com.basworld_backend.entity.ProductRule;
-import com.basworld_backend.entity.RuleCondition;
+import com.basworld_backend.entity.RuleConditionOption;
 import com.basworld_backend.mapper.EligibilityRuleMapper;
 import com.basworld_backend.repository.ProductDepotRepository;
-import com.basworld_backend.repository.ProductRepository;
-import com.basworld_backend.repository.DepotRepository;
 import com.basworld_backend.repository.ProductRuleRepository;
-import com.basworld_backend.repository.RuleConditionRepository;
+import com.basworld_backend.repository.RuleConditionOptionRepository;
 import com.basworld_backend.service.ProductRuleService;
 import com.basworld_backend.service.WebSocketEventPublisher;
-import lombok.RequiredArgsConstructor;
+import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,35 +22,29 @@ import java.util.stream.Collectors;
 public class ProductRuleServiceImpl implements ProductRuleService {
 
     private final ProductRuleRepository productRuleRepository;
-    private final RuleConditionRepository ruleConditionRepository;
+    private final RuleConditionOptionRepository ruleConditionOptionRepository;
     private final ProductDepotRepository productDepotRepository;
-    private final ProductRepository productRepository;
-    private final DepotRepository depotRepository;
     private final EligibilityRuleMapper ruleMapper;
     private final WebSocketEventPublisher webSocketEventPublisher;
 
-
     public ProductRuleServiceImpl(
             ProductRuleRepository productRuleRepository,
-            RuleConditionRepository ruleConditionRepository,
+            RuleConditionOptionRepository ruleConditionOptionRepository,
             ProductDepotRepository productDepotRepository,
-            ProductRepository productRepository,
-            DepotRepository depotRepository,
-            EligibilityRuleMapper ruleMapper, WebSocketEventPublisher webSocketEventPublisher) {
+            EligibilityRuleMapper ruleMapper,
+            WebSocketEventPublisher webSocketEventPublisher) {
         this.productRuleRepository = productRuleRepository;
-        this.ruleConditionRepository = ruleConditionRepository;
+        this.ruleConditionOptionRepository = ruleConditionOptionRepository;
         this.productDepotRepository = productDepotRepository;
-        this.productRepository = productRepository;
-        this.depotRepository = depotRepository;
         this.ruleMapper = ruleMapper;
         this.webSocketEventPublisher = webSocketEventPublisher;
     }
 
     @Override
+    @Transactional
     public EligibilityRuleDTO createEligibilityRule(EligibilityRuleDTO ruleDTO) {
         ProductDepot productDepot = verifyProductDepotExists(ruleDTO.getProductId(), ruleDTO.getDepotId());
 
-        // Check if rule already exists for this product-depot combination
         if (productRuleRepository.findByProductDepotIdProductIdAndProductDepotIdDepotId(
                 ruleDTO.getProductId(), ruleDTO.getDepotId()).isPresent()) {
             throw new ResponseStatusException(
@@ -67,25 +59,10 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         rule.setLogicalOperator(ruleDTO.getLogicalOperator());
         rule.setActive(ruleDTO.getActive() != null ? ruleDTO.getActive() : true);
         rule.setDescription(ruleDTO.getDescription());
+        rule.setOfferingMode(ruleDTO.getOfferingMode());
+        rule.setSelectedOptions(resolveOptions(ruleDTO.getSelectedOptionIds()));
 
         ProductRule savedRule = productRuleRepository.save(rule);
-
-        // Create conditions - Hibernate will manage relationships
-        if (ruleDTO.getConditions() != null && !ruleDTO.getConditions().isEmpty()) {
-            List<RuleCondition> conditions = ruleDTO.getConditions().stream()
-                    .map(conditionDTO -> {
-                        RuleCondition condition = new RuleCondition();
-                        condition.setRule(savedRule);
-                        condition.setConditionType(conditionDTO.getConditionType());
-                        condition.setValue(conditionDTO.getValue());
-                        condition.setDescription(conditionDTO.getDescription());
-                        return condition;
-                    })
-                    .collect(Collectors.toList());
-
-            List<RuleCondition> savedConditions = ruleConditionRepository.saveAll(conditions);
-            savedRule.setConditions(savedConditions);
-        }
         EligibilityRuleDTO savedDTO = ruleMapper.toDTO(savedRule);
         webSocketEventPublisher.publishCreateEvent("ELIGIBILITY_RULE", savedDTO);
         return savedDTO;
@@ -93,8 +70,7 @@ public class ProductRuleServiceImpl implements ProductRuleService {
 
     @Override
     public EligibilityRuleDTO getEligibilityRuleById(Long id) {
-        ProductRule rule = verifyRuleExists(id);
-        return ruleMapper.toDTO(rule);
+        return ruleMapper.toDTO(verifyRuleExists(id));
     }
 
     @Override
@@ -107,7 +83,6 @@ public class ProductRuleServiceImpl implements ProductRuleService {
     @Override
     public List<EligibilityRuleDTO> getEligibilityRulesByProductAndDepot(Long productId, Long depotId) {
         verifyProductDepotExists(productId, depotId);
-
         return productRuleRepository
                 .findByProductDepotIdProductIdAndProductDepotIdDepotId(productId, depotId)
                 .stream()
@@ -132,37 +107,24 @@ public class ProductRuleServiceImpl implements ProductRuleService {
     }
 
     @Override
+    @Transactional
     public EligibilityRuleDTO updateEligibilityRule(Long id, EligibilityRuleDTO ruleDTO) {
         ProductRule rule = verifyRuleExists(id);
-
-        // Verify product-depot exists
-        ProductDepot productDepot = verifyProductDepotExists(ruleDTO.getProductId(), ruleDTO.getDepotId());
-        rule.setProductDepot(productDepot);
-
+        rule.setProductDepot(verifyProductDepotExists(ruleDTO.getProductId(), ruleDTO.getDepotId()));
         rule.setLogicalOperator(ruleDTO.getLogicalOperator());
         rule.setActive(ruleDTO.getActive() != null ? ruleDTO.getActive() : rule.getActive());
         rule.setDescription(ruleDTO.getDescription());
+        rule.setOfferingMode(ruleDTO.getOfferingMode());
 
-        if (ruleDTO.getConditions() != null) {
-            rule.getConditions().clear();
-
-            List<RuleCondition> updatedConditions = ruleDTO.getConditions().stream()
-                    .map(conditionDTO -> {
-                        RuleCondition condition = new RuleCondition();
-                        condition.setRule(rule);
-                        condition.setConditionType(conditionDTO.getConditionType());
-                        condition.setValue(conditionDTO.getValue());
-                        condition.setDescription(conditionDTO.getDescription());
-                        return condition;
-                    })
-                    .collect(Collectors.toList());
-
-            rule.getConditions().addAll(updatedConditions);
+        if (ruleDTO.getSelectedOptionIds() != null) {
+            rule.getSelectedOptions().clear();
+            rule.getSelectedOptions().addAll(resolveOptions(ruleDTO.getSelectedOptionIds()));
         }
 
         ProductRule updatedRule = productRuleRepository.save(rule);
-        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(updatedRule));
-        return ruleMapper.toDTO(updatedRule);
+        EligibilityRuleDTO updatedDTO = ruleMapper.toDTO(updatedRule);
+        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", updatedDTO);
+        return updatedDTO;
     }
 
     @Override
@@ -172,23 +134,15 @@ public class ProductRuleServiceImpl implements ProductRuleService {
         webSocketEventPublisher.publishDeleteEvent("ELIGIBILITY_RULE", id);
     }
 
-    @Override
-    public void activateEligibilityRule(Long id) {
-        ProductRule rule = verifyRuleExists(id);
-        rule.setActive(true);
-        productRuleRepository.save(rule);
-        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(rule));
+    private List<RuleConditionOption> resolveOptions(List<Long> optionIds) {
+        return optionIds.stream()
+                .map(optionId -> ruleConditionOptionRepository.findById(optionId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Condition option not found with id: " + optionId)))
+                .collect(Collectors.toList());
     }
 
-    @Override
-    public void deactivateEligibilityRule(Long id) {
-        ProductRule rule = verifyRuleExists(id);
-        rule.setActive(false);
-        productRuleRepository.save(rule);
-        webSocketEventPublisher.publishUpdateEvent("ELIGIBILITY_RULE", ruleMapper.toDTO(rule));
-    }
-
-    // Helper methods
     private ProductRule verifyRuleExists(Long id) {
         return productRuleRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

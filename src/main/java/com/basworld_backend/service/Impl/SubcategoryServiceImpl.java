@@ -81,9 +81,11 @@ public class SubcategoryServiceImpl implements SubcategoryService {
     @Override
     public void deleteSubcategory(Long id) {
         Subcategory subcategory = verifyById(id);
-        if (!productRepository.findBySubcategoryId(id).isEmpty()) {
+        long assignedProducts = productRepository.findBySubcategoryId(id).size();
+        if (assignedProducts > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Cannot delete subcategory '" + subcategory.getName() + "': products are assigned to it.");
+                    "Cannot delete subcategory '" + subcategory.getName() + "': " + assignedProducts
+                            + " product(s) are assigned to it. Move or delete those products first.");
         }
         subcategoryRepository.delete(subcategory);
         webSocketEventPublisher.publishDeleteEvent("SUBCATEGORY", id);

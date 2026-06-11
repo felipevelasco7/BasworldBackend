@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface DepotRepository extends JpaRepository<Depot, Long> {
     List<Depot> findByCountryId(Long countryId);
+    long countByCountryId(Long countryId);
 }

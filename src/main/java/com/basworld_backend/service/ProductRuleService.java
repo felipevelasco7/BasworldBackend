@@ -13,6 +13,4 @@ public interface ProductRuleService {
     List<EligibilityRuleDTO> getEligibilityRulesByDepot(Long depotId);
     EligibilityRuleDTO updateEligibilityRule(Long id, EligibilityRuleDTO ruleDTO);
     void deleteEligibilityRule(Long id);
-    void activateEligibilityRule(Long id);
-    void deactivateEligibilityRule(Long id);
 }
