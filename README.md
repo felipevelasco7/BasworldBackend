@@ -1,93 +1,213 @@
-# BassWorld
+# BAS World Backend
 
+The BAS World backend is a REST API for managing the product catalog and its supporting data. It is built with Spring Boot and exposes endpoints for products, categories, subcategories, countries, depots, and eligibility rules.
 
+## Features
 
-## Getting started
+- Create, read, update, delete, and filter products.
+- Manage product categories and subcategories for physical products, services, and documents.
+- Manage countries, depots, product availability by depot, and eligibility rules.
+- Validate request data and map between API DTOs and persistence entities.
+- Publish availability updates over WebSocket and optionally send product availability webhooks.
+- Seed a sample catalog on startup when the corresponding tables are empty.
+- Explore the API through the generated Swagger UI.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Technology
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Java 21
+- Spring Boot 4
+- Spring MVC, Spring Data JPA, Bean Validation, and WebSocket/STOMP
+- Gradle Wrapper
+- H2 for local development and tests; MySQL support for deployed environments
 
-## Add your files
+## Project Structure
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```text
+src/
+  main/
+    java/com/basworld_backend/
+      config/       Application configuration, data seeding, CORS, and WebSocket setup
+      controller/   HTTP and WebSocket entry points
+      dto/          Request and response models
+      entity/       JPA entities and domain enums
+      exception/    Shared API exception handling
+      mapper/       DTO/entity conversion
+      repository/   Spring Data persistence interfaces
+      service/      Business logic
+    resources/      Spring configuration and environment profiles
+  test/             Unit, service, controller, and HTTP-related tests
 ```
-cd existing_repo
-git remote add origin https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/bassworld.git
-git branch -M main
-git push -uf origin main
+
+`test.http` contains example HTTP requests. The `application-local.properties` profile uses an in-memory H2 database. The default configuration also uses H2, so the API can be started without a separate database server.
+
+## Run Locally
+
+### Requirements
+
+- Java 21
+- A POSIX shell for the commands below (macOS and Linux are supported)
+
+### Quick start
+
+From the backend repository root:
+
+```bash
+./gradlew bootRun
 ```
 
-## Integrate with your tools
+The API starts at `http://localhost:8080`. The default H2 database is in memory and uses `create-drop`, so its data is recreated when the application restarts. The data loader inserts sample records when the relevant tables are empty.
 
-- [ ] [Set up project integrations](https://projects.fhict.nl/s3-cb/spring-26/fsd1-basworld/group-project-2/bassworld/-/settings/integrations)
+To explicitly select the local profile:
 
-## Collaborate with your team
+```bash
+./gradlew bootRun --args='--spring.profiles.active=local'
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Useful commands
 
-## Test and Deploy
+```bash
+./gradlew test        # Run the test suite
+./gradlew clean build # Compile, test, and package the application
+```
 
-Use the built-in continuous integration in GitLab.
+## API and Local Tools
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+- Swagger UI: `http://localhost:8080/docs`
+- OpenAPI document: `http://localhost:8080/api-docs`
+- H2 console: `http://localhost:8080/h2-console`
+- Actuator health check: `http://localhost:8080/actuator/health`
+- REST resources are namespaced under `/api` (for example, `/api/products` and `/api/categories`).
+- The WebSocket endpoint is `/ws` and uses STOMP destinations.
 
-***
+## Database Profiles
 
-# Editing this README
+The default and `local` configurations use H2. The `dev` configuration is intended for a MySQL environment and expects a reachable database. Configure database connection values through environment-specific settings rather than committing credentials. See `Docker.md` for the existing container deployment notes.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Docker
 
-## Suggestions for a good README
+The backend Docker image uses a multistage build:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. The build stage uses Gradle 8.7 with Java 21 and generates the Spring Boot JAR without running tests.
+2. The runtime stage uses Eclipse Temurin 21 JRE on Alpine.
+3. The application runs as a non-root `appuser` on port `8080`.
 
-## Name
-Choose a self-explaining name for your project.
+Build and run the backend locally:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```bash
+cd BasworldBackend
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+docker build -t basworld-backend:local .
+docker run --rm -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=local \
+  basworld-backend:local
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+For MySQL deployment, activate the `dev` profile and provide the database variables:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```bash
+docker run --rm -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=dev \
+  -e SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/app_db \
+  -e SPRING_DATASOURCE_USERNAME=app_user \
+  -e SPRING_DATASOURCE_PASSWORD=app_password \
+  basworld-backend:local
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+The container health endpoint is:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```text
+http://localhost:8080/actuator/health
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## CI/CD with GitLab
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+The `.gitlab-ci.yml` pipeline contains four stages:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```text
+build -> test -> push -> deploy
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### 1. Build
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+The `build` stage runs:
 
-## License
-For open source projects, say how it is licensed.
+```bash
+./gradlew assemble
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This compiles the application and assembles its artifacts. `GRADLE_OPTS=-Dorg.gradle.daemon=false` keeps Gradle from leaving a daemon process running in the CI environment.
+
+### 2. Test
+
+The `test` stage runs:
+
+```bash
+./gradlew test
+```
+
+The test profile uses an isolated H2 in-memory database, so CI tests do not require MySQL.
+
+### 3. Push
+
+The `push` stage builds the Docker image and pushes two tags to the private registry:
+
+- `145.220.72.102:5000/basworld-backend-main:latest`
+- `145.220.72.102:5000/basworld-backend-main:p<Pipeline IID>`
+
+For example:
+
+```bash
+docker build -t 145.220.72.102:5000/basworld-backend-main:latest .
+docker push 145.220.72.102:5000/basworld-backend-main:latest
+```
+
+The pipeline image should be authenticated to `145.220.72.102:5000`. The numbered tag uses GitLab's `CI_PIPELINE_IID`, allowing an immutable image to be traced back to a pipeline run.
+
+The push stage runs for:
+
+- the `main` branch
+- the `docker` branch
+
+### 4. Deploy
+
+The `deploy` stage connects through SSH to the deployment VM and updates Docker Compose services.
+
+Required GitLab CI/CD variables:
+
+- `SSH_PRIVATE_KEY_B64`: Base64-encoded private key for the deployment user.
+
+Deployment configuration variables in `.gitlab-ci.yml`:
+
+- `DEPLOY_HOST=145.220.72.102`
+- `DEPLOY_USER=ubuntu`
+- `COMPOSE_PATH=/home/ubuntu/docker-compose.local.yml`
+- `PRIVATE_REGISTRY=145.220.72.102:5000`
+- `BACKEND_IMAGE=145.220.72.102:5000/basworld-backend-main`
+
+The deploy job decodes the SSH key, restricts it to mode `600`, adds the deployment host to `known_hosts`, and runs:
+
+```bash
+docker compose -f /home/ubuntu/docker-compose.local.yml pull
+docker compose -f /home/ubuntu/docker-compose.local.yml down
+docker compose -f /home/ubuntu/docker-compose.local.yml up -d --remove-orphans
+docker image prune -f
+```
+
+The deploy stage runs only for `main`.
+
+## Deployment Architecture
+
+```text
+GitLab CI/CD
+  -> Gradle assemble
+  -> Gradle tests with H2
+  -> Docker image build
+  -> Private Docker registry
+  -> SSH deployment
+  -> Docker Compose on 145.220.72.102
+       -> Spring Boot backend on port 8080
+       -> Next.js frontend on port 3000
+       -> MySQL database
+```
+
+The backend deployment container should activate `SPRING_PROFILES_ACTIVE=dev` and receive the MySQL connection values. Database credentials should be stored in the VM Compose file or deployment environment, not in this repository.
